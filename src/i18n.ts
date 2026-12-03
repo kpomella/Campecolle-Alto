@@ -7,7 +7,7 @@ export const translations = {
     nav: {
       dashboard: 'Dashboard',
       policies: 'Policies (2027)',
-      inspections: "Tony's Checklist",
+      inspections: 'Monthly Checklist',
       tickets: 'Work Tickets',
       fines: 'Fines & Billing',
       meetings: 'Meetings & Proxies',
@@ -77,7 +77,7 @@ export const translations = {
     nav: {
       dashboard: 'Panoramica',
       policies: 'Regolamenti (2027)',
-      inspections: 'Checklist di Tony',
+      inspections: 'Checklist Mensile',
       tickets: 'Ticket Manutenzione',
       fines: 'Sanzioni & Addebiti',
       meetings: 'Assemblee & Deleghe',
