@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isStaffOrCommittee() {
+      return isSignedIn() && userRole() in ['committee', 'property_manager', 'administrator'];
+    }
+    function isCommitteeOrAdmin() {
+      return isSignedIn() && userRole() in ['committee', 'administrator'];
+    }
+
+    match /allowlist/{email} {
+      allow read: if isSignedIn();
+      allow write: if isCommitteeOrAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && (request.auth.uid == uid || isCommitteeOrAdmin());
+    }
+
+    match /inspections/{id} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrCommittee();
+    }
+
+    match /tickets/{id} {
+      allow read, create: if isSignedIn();
+      allow update: if isSignedIn();
+    }
+
+    match /fines/{id} {
+      allow read: if isSignedIn();
+      allow create, delete: if isCommitteeOrAdmin();
+      allow update: if isSignedIn();
+    }
+
+    match /meetings/{id} {
+      allow read: if isSignedIn();
+      allow create, delete: if isCommitteeOrAdmin();
+      allow update: if isSignedIn();
+    }
+  }
+}
