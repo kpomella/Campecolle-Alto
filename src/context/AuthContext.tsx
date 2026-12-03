@@ -100,13 +100,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const registerWithAllowlist = async (email: string, password: string, displayName: string) => {
     const cleanEmail = email.toLowerCase().trim();
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     const allowSnap = await getDoc(doc(db, 'allowlist', cleanEmail));
     if (!allowSnap.exists()) {
+      await cred.user.delete();
       throw new Error(
         'This email is not yet on the Campecolle Alto allowlist. Please ask the Committee or Studio Fagnucci to add your email first.'
       );
     }
-    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     const data = allowSnap.data() as {
       role: UserRole;
       unitNumber: string | null;
