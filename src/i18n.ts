@@ -6,7 +6,7 @@ export const translations = {
     subtitle: '2027 Community Portal · Umbertide (PG)',
     nav: {
       dashboard: 'Dashboard',
-      policies: 'Policies (2027)',
+      policies: 'Policies & SOP',
       inspections: 'Monthly Checklist',
       tickets: 'Work Tickets',
       fines: 'Fines & Billing',
@@ -76,7 +76,7 @@ export const translations = {
     subtitle: 'Portale Condominiale 2027 · Umbertide (PG)',
     nav: {
       dashboard: 'Panoramica',
-      policies: 'Regolamenti (2027)',
+      policies: 'Regolamenti & SOP',
       inspections: 'Checklist Mensile',
       tickets: 'Ticket Manutenzione',
       fines: 'Sanzioni & Addebiti',
