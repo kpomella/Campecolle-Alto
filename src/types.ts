@@ -39,8 +39,11 @@ export interface InspectionItemReading {
   photoUrls: string[];
 }
 
+export type InspectionReportStatus = 'draft' | 'published';
+
 export interface MonthlyInspection {
   id: string;
+  status?: InspectionReportStatus; // defaults to 'published' for legacy docs
   reportingPeriod: string; // e.g. "2027-04"
   inspectionDate: string;
   managerName: string;
@@ -53,6 +56,9 @@ export interface MonthlyInspection {
   summaryNotes: string;
   createdByUid: string;
   createdAt: string;
+  updatedAt?: string;
+  publishedAt?: string;
+  notifiedAt?: string;
   reviewedBy?: string;
   reviewedAt?: string;
 }

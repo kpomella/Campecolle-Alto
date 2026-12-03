@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore';
-import { Plus, Trash2, Users } from 'lucide-react';
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { Bell, Plus, Trash2, Users } from 'lucide-react';
 import { db } from '../firebase';
 import { UNIT_OPTIONS, UserProfile, UserRole } from '../types';
 
@@ -21,15 +21,37 @@ export const AdminUsersPage: React.FC = () => {
   const [unitNumber, setUnitNumber] = useState<string>(UNIT_OPTIONS[0]);
   const [millesimi, setMillesimi] = useState('');
 
+  // Email alerts webhook config
+  const [webhookUrl, setWebhookUrl] = useState('');
+  const [alertsEnabled, setAlertsEnabled] = useState(true);
+  const [webhookSaved, setWebhookSaved] = useState('');
+
   const loadAll = async () => {
-    const [aSnap, uSnap] = await Promise.all([
+    const [aSnap, uSnap, sSnap] = await Promise.all([
       getDocs(collection(db, 'allowlist')),
       getDocs(collection(db, 'users')),
+      getDoc(doc(db, 'settings', 'notifications')),
     ]);
     setAllowlist(
       aSnap.docs.map((d) => ({ email: d.id, ...(d.data() as Omit<AllowlistEntry, 'email'>) }))
     );
     setUsers(uSnap.docs.map((d) => d.data() as UserProfile));
+    if (sSnap.exists()) {
+      const data = sSnap.data() as { webhookUrl?: string; enabled?: boolean };
+      setWebhookUrl(data.webhookUrl || '');
+      setAlertsEnabled(data.enabled ?? true);
+    }
+  };
+
+  const handleSaveWebhook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await setDoc(doc(db, 'settings', 'notifications'), {
+      webhookUrl: webhookUrl.trim(),
+      enabled: alertsEnabled && Boolean(webhookUrl.trim()),
+      updatedAt: new Date().toISOString(),
+    });
+    setWebhookSaved('Saved! Monthly report publish alerts are ready.');
+    setTimeout(() => setWebhookSaved(''), 4000);
   };
 
   useEffect(() => {
@@ -184,6 +206,51 @@ export const AdminUsersPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Free Email Alerts via Google Apps Script */}
+      <form
+        onSubmit={handleSaveWebhook}
+        className="bg-white rounded-2xl border border-stone-200 p-6 space-y-4 shadow-xs"
+      >
+        <div className="flex items-center gap-2">
+          <Bell size={18} className="text-amber-600" />
+          <h2 className="font-serif-display text-lg font-bold text-stone-900">
+            Community Email Alerts (Google Apps Script)
+          </h2>
+        </div>
+        <p className="text-xs text-stone-600 leading-relaxed">
+          Paste your deployed Google Apps Script Web App URL below. When Tony clicks{' '}
+          <strong>Publish & Notify Community</strong> on a monthly inspection report, all
+          allowlisted community members will automatically receive one BCC email alert.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="url"
+            value={webhookUrl}
+            onChange={(e) => setWebhookUrl(e.target.value)}
+            placeholder="https://script.google.com/macros/s/.../exec"
+            className="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-sm"
+          />
+          <button
+            type="submit"
+            className="px-5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shrink-0"
+          >
+            Save Webhook
+          </button>
+        </div>
+        <div className="flex items-center justify-between">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={alertsEnabled}
+              onChange={(e) => setAlertsEnabled(e.target.checked)}
+              className="rounded border-stone-300 text-amber-600"
+            />
+            <span>Enable automatic email alerts on Monthly Report publish</span>
+          </label>
+          {webhookSaved && <span className="text-xs font-semibold text-emerald-700">{webhookSaved}</span>}
+        </div>
+      </form>
     </div>
   );
 };

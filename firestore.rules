@@ -45,5 +45,10 @@ service cloud.firestore {
       allow create, delete: if isCommitteeOrAdmin();
       allow update: if isSignedIn();
     }
+
+    match /settings/{id} {
+      allow read: if isStaffOrCommittee();
+      allow write: if isCommitteeOrAdmin();
+    }
   }
 }

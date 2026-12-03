@@ -1,11 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { addDoc, collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { Camera, CheckCircle2, ClipboardCheck, Plus, Printer } from 'lucide-react';
+import { addDoc, collection, doc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore';
+import {
+  Bell,
+  Camera,
+  CheckCircle2,
+  ClipboardCheck,
+  Edit3,
+  Plus,
+  Printer,
+  Save,
+  Send,
+} from 'lucide-react';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
-import { ChecklistStatus, InspectionItemReading, MonthlyInspection } from '../types';
+import {
+  ChecklistStatus,
+  InspectionItemReading,
+  InspectionReportStatus,
+  MonthlyInspection,
+} from '../types';
 import { DEFAULT_INFRASTRUCTURE_ITEMS, DEFAULT_POOL_ITEMS } from '../data/inspectionTemplate';
 import { uploadPhotos } from '../utils/upload';
+import { sendInspectionPublishedAlert } from '../utils/notifications';
 
 function initItems(
   base: typeof DEFAULT_INFRASTRUCTURE_ITEMS
@@ -25,8 +41,11 @@ export const InspectionsPage: React.FC = () => {
 
   const [reports, setReports] = useState<MonthlyInspection[]>([]);
   const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingStatus, setEditingStatus] = useState<InspectionReportStatus>('draft');
   const [selectedReport, setSelectedReport] = useState<MonthlyInspection | null>(null);
+  const [noticeBanner, setNoticeBanner] = useState<string | null>(null);
 
   // Form state
   const [reportingPeriod, setReportingPeriod] = useState(() => new Date().toISOString().slice(0, 7));
@@ -44,7 +63,7 @@ export const InspectionsPage: React.FC = () => {
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const canCreate =
+  const canManage =
     profile?.role === 'property_manager' ||
     profile?.role === 'committee' ||
     profile?.role === 'administrator';
@@ -54,7 +73,17 @@ export const InspectionsPage: React.FC = () => {
     try {
       const q = query(collection(db, 'inspections'), orderBy('inspectionDate', 'desc'));
       const snap = await getDocs(q);
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as MonthlyInspection));
+      const list = snap.docs
+        .map((d) => {
+          const data = d.data() as Omit<MonthlyInspection, 'id'>;
+          return {
+            id: d.id,
+            ...data,
+            status: data.status || 'published',
+          } as MonthlyInspection;
+        })
+        .filter((rep) => canManage || rep.status === 'published');
+
       setReports(list);
       if (list.length > 0 && !selectedReport) {
         setSelectedReport(list[0]);
@@ -68,7 +97,43 @@ export const InspectionsPage: React.FC = () => {
 
   useEffect(() => {
     fetchReports();
-  }, []);
+  }, [canManage]);
+
+  const startNewReport = () => {
+    setEditingId(null);
+    setEditingStatus('draft');
+    setReportingPeriod(new Date().toISOString().slice(0, 7));
+    setInspectionDate(new Date().toISOString().slice(0, 10));
+    setPoolSeasonActive(true);
+    setInfraItems(initItems(DEFAULT_INFRASTRUCTURE_ITEMS));
+    setPoolItems(initItems(DEFAULT_POOL_ITEMS));
+    setLandscapingNotes('');
+    setContractorEscalations('');
+    setSummaryNotes('');
+    setNoticeBanner(null);
+    setEditorOpen(true);
+  };
+
+  const startEditingReport = (rep: MonthlyInspection) => {
+    setEditingId(rep.id);
+    setEditingStatus(rep.status || 'published');
+    setReportingPeriod(rep.reportingPeriod);
+    setInspectionDate(rep.inspectionDate);
+    setPoolSeasonActive(rep.poolSeasonActive);
+    setInfraItems(
+      rep.infrastructureItems?.length
+        ? rep.infrastructureItems
+        : initItems(DEFAULT_INFRASTRUCTURE_ITEMS)
+    );
+    setPoolItems(
+      rep.poolItems?.length ? rep.poolItems : initItems(DEFAULT_POOL_ITEMS)
+    );
+    setLandscapingNotes(rep.landscapingNotes || '');
+    setContractorEscalations(rep.contractorEscalations || '');
+    setSummaryNotes(rep.summaryNotes || '');
+    setNoticeBanner(null);
+    setEditorOpen(true);
+  };
 
   const updateItem = (
     listType: 'infra' | 'pool',
@@ -93,19 +158,21 @@ export const InspectionsPage: React.FC = () => {
         prev.map((it) => (it.id === id ? { ...it, photoUrls: [...it.photoUrls, ...urls] } : it))
       );
     } catch (err) {
-      alert('Photo upload failed. Check Firebase Storage rules.');
+      alert('Photo processing failed.');
       console.error(err);
     } finally {
       setUploadingId(null);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveReport = async (targetStatus: InspectionReportStatus, triggerEmail: boolean) => {
     if (!profile) return;
     setSaving(true);
+    setNoticeBanner(null);
     try {
-      const payload: Omit<MonthlyInspection, 'id'> = {
+      const now = new Date().toISOString();
+      const basePayload: Omit<MonthlyInspection, 'id'> = {
+        status: targetStatus,
         reportingPeriod,
         inspectionDate,
         managerName: profile.displayName,
@@ -116,18 +183,55 @@ export const InspectionsPage: React.FC = () => {
         contractorEscalations,
         summaryNotes,
         createdByUid: profile.uid,
-        createdAt: new Date().toISOString(),
+        createdAt: editingId
+          ? reports.find((r) => r.id === editingId)?.createdAt || now
+          : now,
+        updatedAt: now,
+        ...(targetStatus === 'published' ? { publishedAt: now } : {}),
       };
-      const docRef = await addDoc(collection(db, 'inspections'), payload);
-      const created: MonthlyInspection = { id: docRef.id, ...payload };
-      setReports((prev) => [created, ...prev]);
-      setSelectedReport(created);
-      setCreating(false);
-      setInfraItems(initItems(DEFAULT_INFRASTRUCTURE_ITEMS));
-      setPoolItems(initItems(DEFAULT_POOL_ITEMS));
-      setLandscapingNotes('');
-      setContractorEscalations('');
-      setSummaryNotes('');
+
+      let saved: MonthlyInspection;
+      if (editingId) {
+        await updateDoc(doc(db, 'inspections', editingId), basePayload);
+        saved = { id: editingId, ...basePayload };
+        setReports((prev) => prev.map((r) => (r.id === editingId ? saved : r)));
+      } else {
+        const docRef = await addDoc(collection(db, 'inspections'), basePayload);
+        saved = { id: docRef.id, ...basePayload };
+        setReports((prev) => [saved, ...prev]);
+      }
+
+      if (triggerEmail && targetStatus === 'published') {
+        try {
+          const res = await sendInspectionPublishedAlert(saved);
+          if (res.sent) {
+            const notifiedAt = new Date().toISOString();
+            await updateDoc(doc(db, 'inspections', saved.id), { notifiedAt });
+            saved = { ...saved, notifiedAt };
+            setReports((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
+            setNoticeBanner(
+              `Report published! Email alert sent to ${res.recipientCount} community members.`
+            );
+          } else {
+            setNoticeBanner(
+              `Report published and now visible to all owners. (${res.reason || 'Email webhook not configured yet.'})`
+            );
+          }
+        } catch (emailErr) {
+          console.error('Email notification failed:', emailErr);
+          setNoticeBanner(
+            'Report published and visible to owners, but the email alert could not be reached. Check the Google Apps Script URL in Units & Users.'
+          );
+        }
+      } else if (targetStatus === 'draft') {
+        setNoticeBanner('Draft saved! You can return and keep editing before publishing to owners.');
+      } else {
+        setNoticeBanner('Published report updated.');
+      }
+
+      setSelectedReport(saved);
+      setEditorOpen(false);
+      setEditingId(null);
     } catch (err) {
       alert('Could not save report.');
       console.error(err);
@@ -195,7 +299,7 @@ export const InspectionsPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-xs font-medium text-stone-700 cursor-pointer">
               <Camera size={14} />
-              <span>{uploadingId === item.id ? 'Uploading...' : c.addPhoto}</span>
+              <span>{uploadingId === item.id ? 'Processing...' : c.addPhoto}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -228,8 +332,8 @@ export const InspectionsPage: React.FC = () => {
           </h1>
           <p className="text-sm text-stone-600 mt-1">{c.subtitle}</p>
         </div>
-        <div className="flex items-center gap-2">
-          {selectedReport && !creating && (
+        <div className="flex flex-wrap items-center gap-2">
+          {selectedReport && !editorOpen && (
             <button
               onClick={() => window.print()}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-sm font-medium text-stone-800"
@@ -238,23 +342,42 @@ export const InspectionsPage: React.FC = () => {
               <span>{c.printPdf}</span>
             </button>
           )}
-          {canCreate && (
+          {canManage && (
             <button
-              onClick={() => setCreating(!creating)}
+              onClick={() => (editorOpen ? setEditorOpen(false) : startNewReport())}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold"
             >
               <Plus size={16} />
-              <span>{creating ? 'Cancel' : c.newReport}</span>
+              <span>{editorOpen ? 'Cancel' : c.newReport}</span>
             </button>
           )}
         </div>
       </div>
 
-      {creating ? (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-stone-200 p-6 space-y-6 shadow-xs"
-        >
+      {noticeBanner && (
+        <div className="no-print p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900 flex items-center gap-2">
+          <Bell size={15} className="shrink-0" />
+          <span>{noticeBanner}</span>
+        </div>
+      )}
+
+      {editorOpen ? (
+        <div className="bg-white rounded-2xl border border-stone-200 p-6 space-y-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+            <div className="font-serif-display text-lg font-bold text-stone-900">
+              {editingId ? `Editing Report (${reportingPeriod})` : 'New Monthly Inspection'}
+            </div>
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase ${
+                editingStatus === 'draft'
+                  ? 'bg-amber-100 text-amber-900'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}
+            >
+              {editingStatus}
+            </span>
+          </div>
+
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-stone-700 mb-1">
@@ -345,16 +468,52 @@ export const InspectionsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
-            >
-              {saving ? 'Submitting...' : c.saveReport}
-            </button>
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-stone-100">
+            {editingStatus !== 'published' ? (
+              <>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => saveReport('draft', false)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-60 text-stone-800 font-semibold text-sm"
+                >
+                  <Save size={15} />
+                  <span>{saving ? 'Saving...' : 'Save Draft'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => saveReport('published', true)}
+                  className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
+                >
+                  <Send size={15} />
+                  <span>{saving ? 'Publishing...' : 'Publish & Notify Community'}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => saveReport('published', false)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-white font-semibold text-sm"
+                >
+                  <Save size={15} />
+                  <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => saveReport('published', true)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
+                >
+                  <Send size={15} />
+                  <span>Save & Resend Email Alert</span>
+                </button>
+              </>
+            )}
           </div>
-        </form>
+        </div>
       ) : loading ? (
         <div className="text-sm text-stone-500">Loading inspection reports...</div>
       ) : reports.length === 0 ? (
@@ -362,7 +521,8 @@ export const InspectionsPage: React.FC = () => {
           <ClipboardCheck className="mx-auto text-stone-400" size={32} />
           <div className="font-semibold text-stone-800">No monthly inspection reports yet</div>
           <p className="text-sm text-stone-500">
-            The Property Manager or a Committee member can submit the first monthly inspection above.
+            The Property Manager or a Committee member can start a draft or publish a monthly
+            inspection above.
           </p>
         </div>
       ) : (
@@ -373,6 +533,7 @@ export const InspectionsPage: React.FC = () => {
               const issuesCount = [...rep.infrastructureItems, ...rep.poolItems].filter(
                 (i) => i.status !== 'pass'
               ).length;
+              const isDraft = rep.status === 'draft';
               return (
                 <button
                   key={rep.id}
@@ -383,17 +544,24 @@ export const InspectionsPage: React.FC = () => {
                       : 'bg-white border-stone-200 hover:bg-stone-50'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-stone-900">{rep.reportingPeriod}</span>
-                    <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        issuesCount === 0
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {issuesCount === 0 ? 'All Pass' : `${issuesCount} Attn/Fail`}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {isDraft && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-900 text-amber-300 uppercase">
+                          Draft
+                        </span>
+                      )}
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                          issuesCount === 0
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {issuesCount === 0 ? 'All Pass' : `${issuesCount} Attn/Fail`}
+                      </span>
+                    </div>
                   </div>
                   <div className="text-xs text-stone-500 mt-1">
                     Inspected {rep.inspectionDate} · {rep.managerName}
@@ -406,17 +574,40 @@ export const InspectionsPage: React.FC = () => {
           {/* Report Detail (Printable) */}
           {selectedReport && (
             <div className="lg:col-span-8 bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-stone-200 pb-4">
-                <div className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
-                  Campecolle Alto · Article 25 Inspection Report
+              <div className="border-b border-stone-200 pb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                      Campecolle Alto · Article 25 Inspection Report
+                    </span>
+                    {selectedReport.status === 'draft' && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-900 text-amber-300 uppercase">
+                        Draft — Hidden from Owners
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="font-serif-display text-2xl font-bold text-stone-900 mt-1">
+                    Period: {selectedReport.reportingPeriod}
+                  </h2>
+                  <div className="text-xs text-stone-600 mt-1">
+                    Date: {selectedReport.inspectionDate} · Property Manager:{' '}
+                    {selectedReport.managerName}
+                    {selectedReport.notifiedAt &&
+                      ` · Community notified ${selectedReport.notifiedAt.slice(0, 10)}`}
+                  </div>
                 </div>
-                <h2 className="font-serif-display text-2xl font-bold text-stone-900 mt-1">
-                  Period: {selectedReport.reportingPeriod}
-                </h2>
-                <div className="text-xs text-stone-600 mt-1">
-                  Date: {selectedReport.inspectionDate} · Property Manager:{' '}
-                  {selectedReport.managerName}
-                </div>
+
+                {canManage && (
+                  <button
+                    onClick={() => startEditingReport(selectedReport)}
+                    className="no-print inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold"
+                  >
+                    <Edit3 size={14} />
+                    <span>
+                      {selectedReport.status === 'draft' ? 'Continue Editing Draft' : 'Edit Report'}
+                    </span>
+                  </button>
+                )}
               </div>
 
               {(['infrastructureItems', 'poolItems'] as const).map((key) => {

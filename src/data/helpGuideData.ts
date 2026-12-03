@@ -208,8 +208,8 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
               'Open Monthly Checklist (switch to IT in the sidebar if you prefer Italian labels) and click "New Monthly Inspection".',
               'Select the Reporting Period (Month/Year), Inspection Date, and check "Pool Season Active" between 15 April and 15 October.',
               'For each of the 12 Infrastructure items (and 6 Pool items in season), tap Pass / Attn / Fail, enter the reading (e.g., Propane %, Water m³, pH), and tap "Add Photo" to upload photos directly from your phone camera or gallery.',
-              'Fill in Landscaping Notes, Contractor Escalations (2+ unanswered follow-ups), and General Summary, then click "Submit Monthly Report".',
-              'After submitting, click "Export / Print PDF" to save a PDF copy for the shared Google Drive archive.',
+              'Fill in Landscaping Notes, Contractor Escalations (2+ unanswered follow-ups), and General Summary. Click "Save Draft" to pause and continue editing over multiple visits (drafts stay hidden from owners).',
+              'When complete, click "Publish & Notify Community" to make the report visible to all owners and automatically send the community email alert. Use "Export / Print PDF" to archive a copy.',
             ],
           },
           {
@@ -496,8 +496,8 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
               'Apri "Checklist Mensile" e clicca "Nuova Ispezione Mensile".',
               'Imposta il mese di riferimento, la data e spunta "Pool Season Active" tra il 15 Aprile e il 15 Ottobre.',
               'Per ciascuna delle 12 voci Infrastrutture (e 6 voci Piscina in stagione), seleziona OK / Attenzione / Guasto, inserisci la lettura (es. GPL %, m³, pH) e tocca "Allega Foto" per caricare foto dal telefono.',
-              'Compila le note di giardinaggio, eventuali fornitori non rispondenti e riepilogo, poi clicca "Invia Rapporto Mensile".',
-              'Clicca "Esporta / Stampa PDF" per salvare il PDF nell’archivio condiviso Google Drive.',
+              'Compila le note di giardinaggio, eventuali fornitori non rispondenti e riepilogo. Clicca "Save Draft" per salvare una bozza modificabile su più visite (le bozze restano nascoste ai proprietari).',
+              'Quando il rapporto è completo, clicca "Publish & Notify Community" per renderlo visibile a tutti i proprietari e inviare automaticamente l’avviso email. Usa "Esporta / Stampa PDF" per l’archivio Google Drive.',
             ],
           },
           {
