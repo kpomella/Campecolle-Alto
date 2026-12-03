@@ -60,8 +60,8 @@ export const DashboardPage: React.FC = () => {
     {
       to: '/policies',
       title: t.nav.policies,
-      desc: 'Searchable SOP Wiki: Rules, Pool Safety, Committee & Assembly Procedures',
-      stat: 'SOP Wiki',
+      desc: 'Navigable Policy & Procedure outline, search & Q&A assistant',
+      stat: 'Wiki + Q&A',
       icon: BookOpen,
       color: 'bg-amber-50 text-amber-700 border-amber-200',
     },
