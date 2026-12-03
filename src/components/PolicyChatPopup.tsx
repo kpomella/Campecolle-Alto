@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import policiesRaw from '../data/policies.json';
+import { HELP_GUIDE } from '../data/helpGuideData';
+import { useAuth } from '../context/AuthContext';
 
 interface PolicyDoc {
   id: string;
@@ -12,9 +15,11 @@ interface PolicyDoc {
 const policies = policiesRaw as PolicyDoc[];
 
 interface IndexedChunk {
+  source: 'policy' | 'guide';
   docTitle: string;
   section: string;
   text: string;
+  route?: string;
   tokens: Set<string>;
 }
 
@@ -22,12 +27,14 @@ const STOPWORDS = new Set([
   'the', 'is', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'on', 'with',
   'what', 'how', 'when', 'where', 'who', 'can', 'do', 'does', 'are', 'be',
   'i', 'we', 'my', 'our', 'if', 'about', 'there', 'any', 'have', 'has',
+  'il', 'lo', 'la', 'i', 'gli', 'le', 'di', 'da', 'in', 'con', 'su', 'per',
+  'come', 'cosa', 'dove', 'quando', 'chi', 'posso', 'fare', 'un', 'una',
 ]);
 
 function tokenize(str: string): string[] {
   return str
     .toLowerCase()
-    .replace(/[^a-z0-9€]+/g, ' ')
+    .replace(/[^a-z0-9€àèéìòù]+/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length > 1 && !STOPWORDS.has(w));
 }
@@ -41,28 +48,37 @@ const isHeading = (line: string) =>
 interface ChatMsg {
   role: 'user' | 'assistant';
   text: string;
-  citations?: { docTitle: string; section: string; excerpt: string }[];
+  citations?: {
+    source: 'policy' | 'guide';
+    docTitle: string;
+    section: string;
+    excerpt: string;
+    route?: string;
+  }[];
 }
 
 const SUGGESTED = [
   'What is the pool towel rule?',
+  'How do I submit a proxy (delega)?',
+  'How do I upload checklist photos?',
   'How many quotes for €1,000?',
-  'What are quiet hours?',
-  'How do proxies (delega) work?',
 ];
 
 export const PolicyChatPopup: React.FC = () => {
+  const { lang } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: 'assistant',
-      text: 'Hi! Ask me anything about Campecolle Alto’s Policy & Procedure (pool rules, quotes, 14-day SLA, CIN rentals, quiet hours, or meetings).',
+      text: 'Hi! Ask me anything about Campecolle Alto’s Policy & Procedure or how to use the portal (tickets, checklist photos, fines, or proxies).',
     },
   ]);
 
   const chunks = useMemo<IndexedChunk[]>(() => {
     const out: IndexedChunk[] = [];
+
+    // 1. Index Policy & Procedure documents
     for (const doc of policies) {
       let currentSection = doc.title;
       for (const p of doc.paragraphs) {
@@ -71,31 +87,61 @@ export const PolicyChatPopup: React.FC = () => {
           continue;
         }
         out.push({
+          source: 'policy',
           docTitle: doc.title,
           section: currentSection,
           text: p,
+          route: '/policies',
           tokens: new Set(tokenize(`${doc.title} ${currentSection} ${p}`)),
         });
       }
     }
+
+    // 2. Index Help & User Guide workflows + FAQ (in active language)
+    const guide = HELP_GUIDE[lang];
+    for (const roleGuide of Object.values(guide.roles)) {
+      for (const wf of roleGuide.workflows) {
+        const joined = `${wf.summary} ${wf.steps.join(' ')}`;
+        out.push({
+          source: 'guide',
+          docTitle: `User Guide (${roleGuide.label})`,
+          section: wf.title,
+          text: joined,
+          route: wf.route,
+          tokens: new Set(tokenize(`${roleGuide.label} ${wf.title} ${joined}`)),
+        });
+      }
+    }
+    for (const faq of guide.faq) {
+      out.push({
+        source: 'guide',
+        docTitle: 'Help & FAQ',
+        section: faq.q,
+        text: faq.a,
+        route: '/help',
+        tokens: new Set(tokenize(`${faq.q} ${faq.a}`)),
+      });
+    }
+
     return out;
-  }, []);
+  }, [lang]);
 
   const answerQuestion = (question: string) => {
     const q = question.trim();
     if (!q) return;
     const qTokens = tokenize(q);
+    const isHowTo = /\b(how|submit|upload|issue|register|create|log in|login|sign up|come)\b/i.test(q);
 
     const scored = chunks
       .map((ch) => {
         let score = 0;
-        const lowerText = ch.text.toLowerCase();
+        const lowerText = `${ch.section} ${ch.text}`.toLowerCase();
         for (const t of qTokens) {
           if (ch.tokens.has(t)) score += 2;
           if (lowerText.includes(t)) score += 1;
         }
-        // Boost exact phrase
         if (q.length > 4 && lowerText.includes(q.toLowerCase())) score += 5;
+        if (isHowTo && ch.source === 'guide' && score > 0) score += 2;
         return { ch, score };
       })
       .filter((x) => x.score > 0)
@@ -109,7 +155,7 @@ export const PolicyChatPopup: React.FC = () => {
         userMsg,
         {
           role: 'assistant',
-          text: 'I couldn’t find a specific clause matching those words. Try keywords like "pool", "towel", "quotes", "14-day", "CIN", "quiet", "parking", or "proxy".',
+          text: 'I couldn’t find a specific match. Try keywords like "pool", "towel", "quotes", "14-day", "checklist", "fine", or "proxy", or open the full Help & Guide page.',
         },
       ]);
       return;
@@ -117,11 +163,13 @@ export const PolicyChatPopup: React.FC = () => {
 
     const assistantMsg: ChatMsg = {
       role: 'assistant',
-      text: `Here is what the Policy & Procedure says:`,
+      text: 'Here is what I found in our Policies & User Guide:',
       citations: scored.map((s) => ({
+        source: s.ch.source,
         docTitle: s.ch.docTitle,
         section: s.ch.section,
-        excerpt: s.ch.text,
+        excerpt: s.ch.text.length > 260 ? `${s.ch.text.slice(0, 260)}…` : s.ch.text,
+        route: s.ch.route,
       })),
     };
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
@@ -142,7 +190,7 @@ export const PolicyChatPopup: React.FC = () => {
           className="flex items-center gap-2 px-4 py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-lg transition-transform hover:scale-105"
         >
           <MessageCircle size={18} />
-          <span>Ask Policy Assistant</span>
+          <span>Policy & Help Assistant</span>
         </button>
       ) : (
         <div className="w-80 sm:w-96 bg-white rounded-2xl border border-stone-200 shadow-2xl flex flex-col overflow-hidden max-h-[75vh]">
@@ -150,8 +198,10 @@ export const PolicyChatPopup: React.FC = () => {
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-amber-400" />
               <div>
-                <div className="text-sm font-semibold">Policy & Procedure Assistant</div>
-                <div className="text-[10px] text-stone-400">Instant clause lookup · 100% free</div>
+                <div className="text-sm font-semibold">Policy & Help Assistant</div>
+                <div className="text-[10px] text-stone-400">
+                  Policies & How-To Guide · 100% free
+                </div>
               </div>
             </div>
             <button
@@ -170,7 +220,7 @@ export const PolicyChatPopup: React.FC = () => {
                 className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[90%] rounded-xl px-3 py-2 leading-relaxed ${
+                  className={`max-w-[92%] rounded-xl px-3 py-2 leading-relaxed ${
                     m.role === 'user'
                       ? 'bg-amber-600 text-white'
                       : 'bg-white border border-stone-200 text-stone-800'
@@ -182,12 +232,25 @@ export const PolicyChatPopup: React.FC = () => {
                       {m.citations.map((c, ci) => (
                         <div
                           key={ci}
-                          className="p-2 rounded-lg bg-amber-50/70 border border-amber-200/80 text-[11px]"
+                          className={`p-2 rounded-lg border text-[11px] space-y-1 ${
+                            c.source === 'guide'
+                              ? 'bg-blue-50/70 border-blue-200/80'
+                              : 'bg-amber-50/70 border-amber-200/80'
+                          }`}
                         >
-                          <div className="font-semibold text-amber-900">
+                          <div className="font-semibold text-stone-900">
                             {c.docTitle} · {c.section}
                           </div>
-                          <div className="text-stone-700 mt-0.5">{c.excerpt}</div>
+                          <div className="text-stone-700">{c.excerpt}</div>
+                          {c.route && (
+                            <Link
+                              to={c.route}
+                              onClick={() => setOpen(false)}
+                              className="inline-block text-[11px] font-semibold text-amber-700 hover:underline pt-0.5"
+                            >
+                              Open page →
+                            </Link>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -219,7 +282,7 @@ export const PolicyChatPopup: React.FC = () => {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question..."
+              placeholder="Ask a rule or how-to question..."
               className="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <button

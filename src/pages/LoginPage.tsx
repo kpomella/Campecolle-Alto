@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Mail, Sparkles, UserCheck } from 'lucide-react';
+import { HelpCircle, Lock, Mail, Sparkles, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const LoginPage: React.FC = () => {
@@ -12,6 +12,7 @@ export const LoginPage: React.FC = () => {
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,6 +152,37 @@ export const LoginPage: React.FC = () => {
           <Sparkles size={16} className="text-amber-600" />
           <span>Visiting Guest? View Pool Etiquette & House Rules (EN/IT)</span>
         </Link>
+
+        <div className="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-xs">
+          <button
+            type="button"
+            onClick={() => setShowHelp(!showHelp)}
+            className="w-full flex items-center justify-between px-4 py-3 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+          >
+            <span className="flex items-center gap-2">
+              <HelpCircle size={15} className="text-amber-600" />
+              <span>Need help signing in? First-Time Setup Guide</span>
+            </span>
+            <span>{showHelp ? '−' : '+'}</span>
+          </button>
+          {showHelp && (
+            <div className="px-4 pb-4 text-xs text-stone-600 space-y-2 border-t border-stone-100 pt-3 leading-relaxed">
+              <p>
+                <strong>First time here?</strong> Switch to the <strong>First-Time Setup</strong>{' '}
+                tab above, enter your Full Name, your pre-authorized email address, and choose a
+                password (min 6 characters).
+              </p>
+              <p>
+                <strong>Returning user?</strong> Use the <strong>Sign In</strong> tab with your
+                email and password.
+              </p>
+              <p>
+                <strong>Not on the allowlist?</strong> Ask a Committee member or Studio Fagnucci to
+                add your email under <em>Units & Users</em>.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

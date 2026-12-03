@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileWarning,
+  HelpCircle,
   Home,
   LogOut,
   Menu,
@@ -31,6 +32,7 @@ export const Layout: React.FC = () => {
     { to: '/fines', label: t.nav.fines, icon: FileWarning },
     { to: '/meetings', label: t.nav.meetings, icon: CalendarDays },
     { to: '/guest-rules', label: t.nav.guestRules, icon: Sparkles },
+    { to: '/help', label: t.nav.help, icon: HelpCircle },
     ...(canManageUsers ? [{ to: '/admin/users', label: t.nav.admin, icon: Users }] : []),
   ];
 

@@ -11,6 +11,7 @@ import { TicketsPage } from './pages/TicketsPage';
 import { FinesPage } from './pages/FinesPage';
 import { MeetingsPage } from './pages/MeetingsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
+import { HelpPage } from './pages/HelpPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { firebaseUser, loading } = useAuth();
@@ -48,6 +49,7 @@ export const App: React.FC = () => {
             <Route path="tickets" element={<TicketsPage />} />
             <Route path="fines" element={<FinesPage />} />
             <Route path="meetings" element={<MeetingsPage />} />
+            <Route path="help" element={<HelpPage />} />
             <Route path="admin/users" element={<AdminUsersPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
