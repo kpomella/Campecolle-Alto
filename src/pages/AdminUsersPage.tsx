@@ -43,7 +43,7 @@ export const AdminUsersPage: React.FC = () => {
       displayName: displayName.trim(),
       role,
       unitNumber: role === 'property_manager' || role === 'administrator' ? null : unitNumber,
-      millesimi: millesimi ? Number(millesimi) : undefined,
+      ...(millesimi ? { millesimi: Number(millesimi) } : {}),
     };
     await setDoc(doc(db, 'allowlist', cleanEmail), entry);
     setAllowlist((prev) => [

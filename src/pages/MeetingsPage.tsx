@@ -47,7 +47,7 @@ export const MeetingsPage: React.FC = () => {
       title: title.trim(),
       meetingType,
       dateTime,
-      videoLink: videoLink.trim() || undefined,
+      ...(videoLink.trim() ? { videoLink: videoLink.trim() } : {}),
       agendaItems: agendaText
         .split('\n')
         .map((s) => s.trim())

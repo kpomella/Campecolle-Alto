@@ -57,7 +57,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           displayName: data.displayName || user.displayName || emailKey.split('@')[0],
           role: data.role,
           unitNumber: data.unitNumber ?? null,
-          millesimi: data.millesimi,
+          ...(data.millesimi !== undefined ? { millesimi: data.millesimi } : {}),
           createdAt: new Date().toISOString(),
         };
         await setDoc(userRef, newProfile);
@@ -119,7 +119,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       displayName: displayName.trim() || cleanEmail.split('@')[0],
       role: data.role,
       unitNumber: data.unitNumber ?? null,
-      millesimi: data.millesimi,
+      ...(data.millesimi !== undefined ? { millesimi: data.millesimi } : {}),
       createdAt: new Date().toISOString(),
     };
     await setDoc(doc(db, 'users', cred.user.uid), newProfile);
