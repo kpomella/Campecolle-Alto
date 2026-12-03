@@ -183,17 +183,19 @@ export const PolicyChatPopup: React.FC = () => {
   };
 
   return (
-    <div className="no-print fixed bottom-5 right-5 z-40">
+    <div className="no-print fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40">
       {!open ? (
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 px-4 py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-lg transition-transform hover:scale-105"
+          aria-label="Open Policy & Help Assistant"
+          title="Policy & Help Assistant"
+          className="flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-lg transition-transform hover:scale-105"
         >
-          <MessageCircle size={18} />
-          <span>Policy & Help Assistant</span>
+          <MessageCircle size={20} />
+          <span className="hidden sm:inline">Policy & Help Assistant</span>
         </button>
       ) : (
-        <div className="w-80 sm:w-96 bg-white rounded-2xl border border-stone-200 shadow-2xl flex flex-col overflow-hidden max-h-[75vh]">
+        <div className="w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-2xl border border-stone-200 shadow-2xl flex flex-col overflow-hidden max-h-[75vh]">
           <div className="px-4 py-3 bg-stone-900 text-white flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-amber-400" />

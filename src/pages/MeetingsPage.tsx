@@ -285,7 +285,7 @@ export const MeetingsPage: React.FC = () => {
                     ))}
                   </div>
                 )}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={questionInputs[m.id] || ''}
@@ -297,7 +297,7 @@ export const MeetingsPage: React.FC = () => {
                   />
                   <button
                     onClick={() => handleAddBudgetQuestion(m)}
-                    className="px-3.5 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold"
+                    className="w-full sm:w-auto px-3.5 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold"
                   >
                     Submit
                   </button>
@@ -322,7 +322,7 @@ export const MeetingsPage: React.FC = () => {
                     ))}
                   </div>
                 )}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={proxyToInputs[m.id] || ''}
@@ -334,7 +334,7 @@ export const MeetingsPage: React.FC = () => {
                   />
                   <button
                     onClick={() => handleSubmitProxy(m)}
-                    className="px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold"
+                    className="w-full sm:w-auto px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold"
                   >
                     Register Delega
                   </button>

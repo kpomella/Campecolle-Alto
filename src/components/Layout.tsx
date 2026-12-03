@@ -159,7 +159,7 @@ export const Layout: React.FC = () => {
 
       {/* Main Content */}
       <main className="flex-1 md:pl-64">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
           <Outlet />
         </div>
       </main>

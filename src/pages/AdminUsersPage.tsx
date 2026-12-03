@@ -139,18 +139,18 @@ export const AdminUsersPage: React.FC = () => {
             ))}
           </select>
         </div>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <input
             type="number"
             step="0.01"
             value={millesimi}
             onChange={(e) => setMillesimi(e.target.value)}
             placeholder="Millesimi (optional)"
-            className="w-48 px-3 py-2 rounded-xl border border-stone-300 text-sm"
+            className="w-full sm:w-48 px-3 py-2 rounded-xl border border-stone-300 text-sm"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold"
           >
             <Plus size={16} />
             <span>Save Entry</span>

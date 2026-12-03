@@ -468,14 +468,14 @@ export const InspectionsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-stone-100">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 pt-2 border-t border-stone-100">
             {editingStatus !== 'published' ? (
               <>
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => saveReport('draft', false)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-60 text-stone-800 font-semibold text-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-60 text-stone-800 font-semibold text-sm"
                 >
                   <Save size={15} />
                   <span>{saving ? 'Saving...' : 'Save Draft'}</span>
@@ -484,7 +484,7 @@ export const InspectionsPage: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => saveReport('published', true)}
-                  className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
                 >
                   <Send size={15} />
                   <span>{saving ? 'Publishing...' : 'Publish & Notify Community'}</span>
@@ -496,7 +496,7 @@ export const InspectionsPage: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => saveReport('published', false)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-white font-semibold text-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-white font-semibold text-sm"
                 >
                   <Save size={15} />
                   <span>{saving ? 'Saving...' : 'Save Changes'}</span>
@@ -505,7 +505,7 @@ export const InspectionsPage: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => saveReport('published', true)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-sm"
                 >
                   <Send size={15} />
                   <span>Save & Resend Email Alert</span>
