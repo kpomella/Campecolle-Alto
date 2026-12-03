@@ -111,15 +111,15 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-stone-900 to-stone-800 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
-        <div className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-          Campecolle Alto Condominio · Community Governance
+      <div className="bg-gradient-to-br from-stone-900 via-stone-800 to-[#354634] text-white rounded-2xl p-6 sm:p-8 shadow-sm border border-amber-400/20">
+        <div className="text-xs font-semibold uppercase tracking-widest text-amber-400">
+          Campecolle Alto Condominio · Umbertide, Umbria
         </div>
-        <h1 className="font-serif-display text-2xl sm:text-3xl font-bold mt-1">
+        <h1 className="font-serif-display text-3xl sm:text-4xl font-bold mt-1">
           Welcome, {profile?.displayName}
         </h1>
-        <p className="text-sm text-stone-300 mt-1">
-          {profile?.unitNumber ? `Unit #${profile.unitNumber} · ` : ''}
+        <p className="text-sm text-stone-200/90 mt-1">
+          {profile?.unitNumber ? `Unit ${profile.unitNumber} · ` : ''}
           {profile ? t.roles[profile.role] : ''} · Località Molino Vitelli, Umbertide (PG)
         </p>
       </div>

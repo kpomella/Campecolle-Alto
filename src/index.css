@@ -1,11 +1,45 @@
 @import "tailwindcss";
 
+@theme {
+  /* Umbrian Olive Grove & Warm Travertine Limestone */
+  --color-stone-50: #F7F3EB;
+  --color-stone-100: #EFE9DC;
+  --color-stone-200: #E2D9C6;
+  --color-stone-300: #CFC4AE;
+  --color-stone-400: #949082;
+  --color-stone-500: #6B6A5E;
+  --color-stone-600: #4F5347;
+  --color-stone-700: #384336;
+  --color-stone-800: #2C3D2E;
+  --color-stone-900: #223124;
+  --color-stone-950: #172219;
+
+  /* Sun-Baked Umbrian Terracotta & Antique Gold */
+  --color-amber-50: #FDF5F1;
+  --color-amber-100: #F9E3DA;
+  --color-amber-200: #F0C4B3;
+  --color-amber-300: #E29F85;
+  --color-amber-400: #D4A14D;
+  --color-amber-500: #C76240;
+  --color-amber-600: #B85334;
+  --color-amber-700: #9B4227;
+  --color-amber-800: #7E341E;
+  --color-amber-900: #632917;
+  --color-amber-950: #3C170C;
+}
+
 @layer base {
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F7F3EB;
+    color: #223124;
   }
   h1, h2, h3, .font-serif-display {
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+  h1 {
+    letter-spacing: -0.015em;
   }
 }
 

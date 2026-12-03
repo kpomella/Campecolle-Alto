@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PolicyChatPopup } from './PolicyChatPopup';
+import { OliveCrest } from './OliveCrest';
 
 export const Layout: React.FC = () => {
   const { profile, lang, setLang, t, signOut } = useAuth();
@@ -42,13 +43,13 @@ export const Layout: React.FC = () => {
     <div className="min-h-screen flex flex-col md:flex-row bg-stone-50 text-stone-900">
       {/* Mobile Header */}
       <header className="no-print md:hidden flex items-center justify-between px-4 py-3 bg-stone-900 text-stone-50 sticky top-0 z-30">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-lg bg-amber-600 flex items-center justify-center font-serif-display font-bold text-white">
-            CA
-          </span>
+        <Link to="/" className="flex items-center gap-2.5">
+          <OliveCrest size="sm" />
           <div>
-            <div className="font-serif-display font-semibold leading-tight">{t.appName}</div>
-            <div className="text-[11px] text-stone-400">Umbertide (PG)</div>
+            <div className="font-serif-display font-semibold text-lg leading-tight tracking-wide">
+              {t.appName}
+            </div>
+            <div className="text-[11px] text-amber-400/90">Umbertide · Umbria</div>
           </div>
         </Link>
         <div className="flex items-center gap-2">
@@ -76,12 +77,12 @@ export const Layout: React.FC = () => {
       >
         <div className="hidden md:flex items-center justify-between px-5 py-5 border-b border-stone-800">
           <Link to="/" className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-lg bg-amber-600 flex items-center justify-center font-serif-display font-bold text-white text-lg">
-              CA
-            </span>
+            <OliveCrest size="md" />
             <div>
-              <div className="font-serif-display font-semibold text-base leading-tight">{t.appName}</div>
-              <div className="text-xs text-stone-400">Umbertide (PG)</div>
+              <div className="font-serif-display font-semibold text-xl leading-tight tracking-wide">
+                {t.appName}
+              </div>
+              <div className="text-[11px] text-amber-400/90">Umbertide · Umbria</div>
             </div>
           </Link>
         </div>

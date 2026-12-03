@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HelpCircle, Lock, Mail, Sparkles, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { OliveCrest } from '../components/OliveCrest';
 
 export const LoginPage: React.FC = () => {
   const { signIn, registerWithAllowlist } = useAuth();
@@ -35,13 +36,13 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-stone-100 flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md space-y-5">
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-600 text-white font-serif-display font-bold text-2xl flex items-center justify-center shadow-md">
-            CA
+        <div className="text-center space-y-2.5">
+          <div className="flex justify-center">
+            <OliveCrest size="lg" />
           </div>
-          <h1 className="font-serif-display text-3xl font-bold text-stone-900">Campecolle Alto</h1>
-          <p className="text-sm text-stone-600">
-            Community Portal · Località Molino Vitelli, Umbertide (PG)
+          <h1 className="font-serif-display text-4xl font-bold text-stone-900">Campecolle Alto</h1>
+          <p className="text-xs uppercase tracking-widest text-amber-700 font-semibold">
+            Località Molino Vitelli · Umbertide, Umbria
           </p>
         </div>
 

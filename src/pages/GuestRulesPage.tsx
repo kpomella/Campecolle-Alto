@@ -50,12 +50,12 @@ export const GuestRulesPage: React.FC = () => {
         </div>
 
         {/* Hero Card */}
-        <div className="bg-gradient-to-br from-stone-900 to-stone-800 text-white rounded-2xl p-6 sm:p-8 shadow-md">
-          <span className="inline-block px-3 py-1 rounded-full bg-amber-600/30 border border-amber-400/40 text-amber-200 text-xs font-medium mb-3">
+        <div className="bg-gradient-to-br from-stone-900 via-stone-800 to-[#354634] text-white rounded-2xl p-6 sm:p-8 shadow-md border border-amber-400/25">
+          <span className="inline-block px-3 py-1 rounded-full bg-amber-600/30 border border-amber-400/40 text-amber-300 text-xs font-medium mb-3">
             {g.badge}
           </span>
-          <h1 className="font-serif-display text-2xl sm:text-3xl font-bold">{g.title}</h1>
-          <p className="text-stone-300 text-sm mt-1">{g.subtitle}</p>
+          <h1 className="font-serif-display text-3xl sm:text-4xl font-bold">{g.title}</h1>
+          <p className="text-stone-200/90 text-sm mt-1">{g.subtitle}</p>
         </div>
 
         {/* Emergency & Season Cards */}
