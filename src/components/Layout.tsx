@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { PolicyChatPopup } from './PolicyChatPopup';
 
 export const Layout: React.FC = () => {
   const { profile, lang, setLang, t, signOut } = useAuth();
@@ -45,7 +46,7 @@ export const Layout: React.FC = () => {
           </span>
           <div>
             <div className="font-serif-display font-semibold leading-tight">{t.appName}</div>
-            <div className="text-[11px] text-stone-400">Umbertide · 2027</div>
+            <div className="text-[11px] text-stone-400">Umbertide (PG)</div>
           </div>
         </Link>
         <div className="flex items-center gap-2">
@@ -78,7 +79,7 @@ export const Layout: React.FC = () => {
             </span>
             <div>
               <div className="font-serif-display font-semibold text-base leading-tight">{t.appName}</div>
-              <div className="text-xs text-stone-400">Umbertide · 2027</div>
+              <div className="text-xs text-stone-400">Umbertide (PG)</div>
             </div>
           </Link>
         </div>
@@ -159,6 +160,7 @@ export const Layout: React.FC = () => {
           <Outlet />
         </div>
       </main>
+      <PolicyChatPopup />
     </div>
   );
 };

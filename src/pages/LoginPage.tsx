@@ -40,7 +40,7 @@ export const LoginPage: React.FC = () => {
           </div>
           <h1 className="font-serif-display text-3xl font-bold text-stone-900">Campecolle Alto</h1>
           <p className="text-sm text-stone-600">
-            2027 Community Portal · Località Molino Vitelli, Umbertide (PG)
+            Community Portal · Località Molino Vitelli, Umbertide (PG)
           </p>
         </div>
 

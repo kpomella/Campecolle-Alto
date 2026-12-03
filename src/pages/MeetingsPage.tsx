@@ -144,7 +144,7 @@ export const MeetingsPage: React.FC = () => {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Spring Pre-Season Assembly 2027"
+                placeholder="e.g. Spring Pre-Season Assembly"
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
               />
             </div>
@@ -195,7 +195,7 @@ export const MeetingsPage: React.FC = () => {
               rows={3}
               value={agendaText}
               onChange={(e) => setAgendaText(e.target.value)}
-              placeholder={'1. Pool opening & safety audit\n2. 2027 Budget Q&A review\n3. Open quotes'}
+              placeholder={'1. Pool opening & safety audit\n2. Budget Q&A review\n3. Open quotes'}
               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
             />
           </div>

@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import policiesRaw from '../data/policies.json';
-import { PolicyChatPopup } from '../components/PolicyChatPopup';
 
 interface PolicyDoc {
   id: string;
@@ -331,7 +330,6 @@ export const PoliciesPage: React.FC = () => {
         </div>
       )}
 
-      <PolicyChatPopup />
     </div>
   );
 };

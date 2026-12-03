@@ -113,7 +113,7 @@ export const DashboardPage: React.FC = () => {
     <div className="space-y-6">
       <div className="bg-gradient-to-br from-stone-900 to-stone-800 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
         <div className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-          Campecolle Alto Condominio · 2027 Governance
+          Campecolle Alto Condominio · Community Governance
         </div>
         <h1 className="font-serif-display text-2xl sm:text-3xl font-bold mt-1">
           Welcome, {profile?.displayName}

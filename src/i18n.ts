@@ -3,7 +3,7 @@ export type Lang = 'en' | 'it';
 export const translations = {
   en: {
     appName: 'Campecolle Alto',
-    subtitle: '2027 Community Portal · Umbertide (PG)',
+    subtitle: 'Community Portal · Umbertide (PG)',
     nav: {
       dashboard: 'Dashboard',
       policies: 'Policy & Procedure',
@@ -24,7 +24,7 @@ export const translations = {
     },
     guest: {
       badge: 'Welcome to Campecolle Alto · Guest & Renter Guide',
-      title: 'Pool Etiquette & House Rules (2027)',
+      title: 'Pool Etiquette & House Rules',
       subtitle: 'Località Molino Vitelli, Umbertide (PG), Italy',
       emergencyTitle: 'Emergency Numbers (Italy)',
       emergencyBody: 'Medical Emergency: 118 · Unified Emergency (Police/Fire/Ambulance): 112. Rescue life ring (salvagente anulare), 15m line, reach pole, and First Aid Kit are mounted at the pool entrance.',
@@ -41,7 +41,7 @@ export const translations = {
       ],
     },
     checklist: {
-      title: 'Monthly Inspection & Maintenance Report (2027)',
+      title: 'Monthly Inspection & Maintenance Report',
       subtitle: 'Article 25 · Common Property & Shared Infrastructure Only',
       newReport: 'New Monthly Inspection',
       printPdf: 'Export / Print PDF',
@@ -58,7 +58,7 @@ export const translations = {
     },
     fines: {
       title: 'Fines & Direct-Cost Responsibility Ledger',
-      subtitle: 'Issued by Studio Fagnucci (Administrator) pursuant to 2027 Rules & Regulations',
+      subtitle: 'Issued by Studio Fagnucci (Administrator) pursuant to Rules & Regulations',
       issueNew: 'Issue Fine / Direct Charge',
       unit: 'Unit #',
       article: 'Policy Article',
@@ -73,7 +73,7 @@ export const translations = {
   },
   it: {
     appName: 'Campecolle Alto',
-    subtitle: 'Portale Condominiale 2027 · Umbertide (PG)',
+    subtitle: 'Portale Condominiale · Umbertide (PG)',
     nav: {
       dashboard: 'Panoramica',
       policies: 'Regolamenti e Procedure',
@@ -94,7 +94,7 @@ export const translations = {
     },
     guest: {
       badge: 'Benvenuti a Campecolle Alto · Guida Ospiti',
-      title: 'Regolamento Piscina e Casa (2027)',
+      title: 'Regolamento Piscina e Casa',
       subtitle: 'Località Molino Vitelli, Umbertide (PG), Italia',
       emergencyTitle: 'Numeri di Emergenza (Italia)',
       emergencyBody: 'Emergenza Sanitaria: 118 · Numero Unico Emergenze: 112. Salvagente anulare con cima da 15m, asta di recupero e Cassetta di Pronto Soccorso sono posizionati all’ingresso piscina.',
@@ -111,7 +111,7 @@ export const translations = {
       ],
     },
     checklist: {
-      title: 'Rapporto Mensile di Ispezione e Manutenzione (2027)',
+      title: 'Rapporto Mensile di Ispezione e Manutenzione',
       subtitle: 'Articolo 25 · Solo Parti Comuni e Infrastrutture Condivise',
       newReport: 'Nuova Ispezione Mensile',
       printPdf: 'Esporta / Stampa PDF',
@@ -128,7 +128,7 @@ export const translations = {
     },
     fines: {
       title: 'Registro Sanzioni e Addebiti Diretti',
-      subtitle: 'Emesso da Studio Fagnucci (Amministratore) ai sensi del Regolamento 2027',
+      subtitle: 'Emesso da Studio Fagnucci (Amministratore) ai sensi del Regolamento',
       issueNew: 'Emetti Sanzione / Addebito',
       unit: 'Unità #',
       article: 'Articolo Regolamento',

@@ -362,7 +362,7 @@ export const InspectionsPage: React.FC = () => {
           <ClipboardCheck className="mx-auto text-stone-400" size={32} />
           <div className="font-semibold text-stone-800">No monthly inspection reports yet</div>
           <p className="text-sm text-stone-500">
-            Tony or a Committee member can submit the first 2027 monthly inspection above.
+            The Property Manager or a Committee member can submit the first monthly inspection above.
           </p>
         </div>
       ) : (
