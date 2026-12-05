@@ -1,5 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { addDoc, collection, doc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  addDoc,
+  collection,
+  doc,
+  DocumentSnapshot,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  updateDoc,
+} from 'firebase/firestore';
 import { Camera, CheckCircle2, FileWarning, Plus, Printer } from 'lucide-react';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +23,11 @@ export const FinesPage: React.FC = () => {
 
   const [fines, setFines] = useState<FineNotice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'active' | 'contested' | 'paid' | 'all'>('active');
+  const [unitFilter, setUnitFilter] = useState<string>('all');
   const [creating, setCreating] = useState(false);
 
   // Issue form
@@ -29,21 +45,43 @@ export const FinesPage: React.FC = () => {
 
   const canIssue = profile?.role === 'administrator' || profile?.role === 'committee';
 
-  const loadFines = async () => {
-    setLoading(true);
+  const PAGE_SIZE = 20;
+
+  const loadFines = async (append = false) => {
+    if (append) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     try {
-      const q = query(collection(db, 'fines'), orderBy('issuedAt', 'desc'));
+      const constraints = [
+        orderBy('issuedAt', 'desc'),
+        ...(append && lastDoc ? [startAfter(lastDoc)] : []),
+        limit(PAGE_SIZE),
+      ];
+      const q = query(collection(db, 'fines'), ...constraints);
       const snap = await getDocs(q);
-      setFines(snap.docs.map((d) => ({ id: d.id, ...d.data() } as FineNotice)));
+      const batch = snap.docs.map((d) => ({ id: d.id, ...d.data() } as FineNotice));
+      setLastDoc(snap.docs[snap.docs.length - 1] || null);
+      setHasMore(snap.docs.length === PAGE_SIZE);
+      if (append) {
+        setFines((prev) => {
+          const ids = new Set(prev.map((x) => x.id));
+          return [...prev, ...batch.filter((b) => !ids.has(b.id))];
+        });
+      } else {
+        setFines(batch);
+      }
     } catch (err) {
       console.error('Error loading fines:', err);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    loadFines();
+    loadFines(false);
   }, []);
 
   const handleIssue = async (e: React.FormEvent) => {
@@ -91,9 +129,20 @@ export const FinesPage: React.FC = () => {
     setFines((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   };
 
-  const visibleFines = canIssue || profile?.role === 'property_manager'
-    ? fines
-    : fines.filter((item) => item.unitNumber === profile?.unitNumber);
+  const roleVisibleFines =
+    canIssue || profile?.role === 'property_manager'
+      ? fines
+      : fines.filter((item) => item.unitNumber === profile?.unitNumber);
+
+  const visibleFines = useMemo(() => {
+    return roleVisibleFines.filter((item) => {
+      if (statusFilter === 'active' && item.status === 'paid') return false;
+      if (statusFilter === 'contested' && item.status !== 'contested') return false;
+      if (statusFilter === 'paid' && item.status !== 'paid') return false;
+      if (unitFilter !== 'all' && item.unitNumber !== unitFilter) return false;
+      return true;
+    });
+  }, [roleVisibleFines, statusFilter, unitFilter]);
 
   return (
     <div className="space-y-6">
@@ -243,16 +292,65 @@ export const FinesPage: React.FC = () => {
         </form>
       )}
 
+      {!loading && roleVisibleFines.length > 0 && (
+        <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200 p-3.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ['active', 'Active / Unpaid'],
+                ['contested', 'Contested'],
+                ['paid', 'Paid'],
+                ['all', 'All'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setStatusFilter(key)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                  statusFilter === key
+                    ? 'bg-stone-900 text-white border-stone-900'
+                    : 'bg-stone-50 text-stone-700 border-stone-300 hover:border-amber-500'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {(canIssue || profile?.role === 'property_manager') && (
+            <select
+              value={unitFilter}
+              onChange={(e) => setUnitFilter(e.target.value)}
+              aria-label="Filter by Unit"
+              className="px-3 py-1.5 rounded-xl border border-stone-300 bg-stone-50 text-xs font-medium text-stone-800"
+            >
+              <option value="all">All Units</option>
+              {UNIT_OPTIONS.map((u) => (
+                <option key={u} value={u}>
+                  Unit {u}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
       {loading ? (
         <div className="text-sm text-stone-500">Loading fines ledger...</div>
       ) : visibleFines.length === 0 ? (
         <div className="bg-white rounded-2xl border border-stone-200 p-8 text-center space-y-2">
           <FileWarning className="mx-auto text-stone-400" size={32} />
-          <div className="font-semibold text-stone-800">No fines or direct charges recorded</div>
+          <div className="font-semibold text-stone-800">
+            {roleVisibleFines.length === 0
+              ? 'No fines or direct charges recorded'
+              : 'No notices match this filter'}
+          </div>
           <p className="text-sm text-stone-500">
-            {canIssue
-              ? 'Use the button above to issue a fine or direct-cost responsibility notice.'
-              : 'Your unit has no outstanding fines or direct-cost notices.'}
+            {roleVisibleFines.length === 0
+              ? canIssue
+                ? 'Use the button above to issue a fine or direct-cost responsibility notice.'
+                : 'Your unit has no outstanding fines or direct-cost notices.'
+              : 'Try switching status pills or selecting All Units.'}
           </p>
         </div>
       ) : (
@@ -357,6 +455,18 @@ export const FinesPage: React.FC = () => {
               </div>
             </div>
           ))}
+
+          {hasMore && (
+            <div className="no-print text-center pt-2">
+              <button
+                onClick={() => loadFines(true)}
+                disabled={loadingMore}
+                className="px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700"
+              >
+                {loadingMore ? 'Loading older notices...' : 'Load Older Notices'}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

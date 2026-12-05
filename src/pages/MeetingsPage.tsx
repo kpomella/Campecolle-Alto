@@ -1,5 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { addDoc, collection, doc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  addDoc,
+  collection,
+  doc,
+  DocumentSnapshot,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  updateDoc,
+} from 'firebase/firestore';
 import { CalendarDays, MessageSquarePlus, Plus, UserCheck, Video } from 'lucide-react';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +20,11 @@ export const MeetingsPage: React.FC = () => {
   const { profile } = useAuth();
   const [meetings, setMeetings] = useState<MeetingRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [timeTab, setTimeTab] = useState<'upcoming' | 'past' | 'all'>('all');
+  const [yearFilter, setYearFilter] = useState<string>('all');
   const [creating, setCreating] = useState(false);
 
   // Create meeting form
@@ -24,22 +40,64 @@ export const MeetingsPage: React.FC = () => {
 
   const canManage = profile?.role === 'committee' || profile?.role === 'administrator';
 
-  const loadMeetings = async () => {
-    setLoading(true);
+  const PAGE_SIZE = 12;
+
+  const loadMeetings = async (append = false) => {
+    if (append) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     try {
-      const q = query(collection(db, 'meetings'), orderBy('dateTime', 'desc'));
+      const constraints = [
+        orderBy('dateTime', 'desc'),
+        ...(append && lastDoc ? [startAfter(lastDoc)] : []),
+        limit(PAGE_SIZE),
+      ];
+      const q = query(collection(db, 'meetings'), ...constraints);
       const snap = await getDocs(q);
-      setMeetings(snap.docs.map((d) => ({ id: d.id, ...d.data() } as MeetingRecord)));
+      const batch = snap.docs.map((d) => ({ id: d.id, ...d.data() } as MeetingRecord));
+      setLastDoc(snap.docs[snap.docs.length - 1] || null);
+      setHasMore(snap.docs.length === PAGE_SIZE);
+      if (append) {
+        setMeetings((prev) => {
+          const ids = new Set(prev.map((x) => x.id));
+          return [...prev, ...batch.filter((b) => !ids.has(b.id))];
+        });
+      } else {
+        setMeetings(batch);
+      }
     } catch (err) {
       console.error('Error loading meetings:', err);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    loadMeetings();
+    loadMeetings(false);
   }, []);
+
+  const availableYears = useMemo(() => {
+    const yrs = new Set<string>();
+    for (const m of meetings) {
+      const y = (m.dateTime || '').slice(0, 4);
+      if (y) yrs.add(y);
+    }
+    return Array.from(yrs).sort((a, b) => b.localeCompare(a));
+  }, [meetings]);
+
+  const filteredMeetings = useMemo(() => {
+    const nowIso = new Date().toISOString().slice(0, 16);
+    return meetings.filter((m) => {
+      const yr = (m.dateTime || '').slice(0, 4);
+      if (yearFilter !== 'all' && yr !== yearFilter) return false;
+      if (timeTab === 'upcoming' && m.dateTime < nowIso) return false;
+      if (timeTab === 'past' && m.dateTime >= nowIso) return false;
+      return true;
+    });
+  }, [meetings, timeTab, yearFilter]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,20 +269,76 @@ export const MeetingsPage: React.FC = () => {
         </form>
       )}
 
+      {!loading && meetings.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200 p-3.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ['all', 'All Meetings'],
+                ['upcoming', 'Upcoming'],
+                ['past', 'Past'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setTimeTab(key)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                  timeTab === key
+                    ? 'bg-stone-900 text-white border-stone-900'
+                    : 'bg-stone-50 text-stone-700 border-stone-300 hover:border-amber-500'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-semibold text-stone-500 mr-1">Year:</span>
+            <button
+              onClick={() => setYearFilter('all')}
+              className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                yearFilter === 'all'
+                  ? 'bg-amber-600 text-white border-amber-600'
+                  : 'bg-white text-stone-700 border-stone-300 hover:border-amber-500'
+              }`}
+            >
+              All
+            </button>
+            {availableYears.map((yr) => (
+              <button
+                key={yr}
+                onClick={() => setYearFilter(yr)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                  yearFilter === yr
+                    ? 'bg-amber-600 text-white border-amber-600'
+                    : 'bg-white text-stone-700 border-stone-300 hover:border-amber-500'
+                }`}
+              >
+                {yr}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="text-sm text-stone-500">Loading meetings...</div>
-      ) : meetings.length === 0 ? (
+      ) : filteredMeetings.length === 0 ? (
         <div className="bg-white rounded-2xl border border-stone-200 p-8 text-center space-y-2">
           <CalendarDays className="mx-auto text-stone-400" size={32} />
-          <div className="font-semibold text-stone-800">No meetings scheduled yet</div>
+          <div className="font-semibold text-stone-800">
+            {meetings.length === 0 ? 'No meetings scheduled yet' : 'No meetings match this filter'}
+          </div>
           <p className="text-sm text-stone-500">
-            Committee or HOA Administrator can schedule Quarterly Check-ins and General Assemblies
-            here.
+            {meetings.length === 0
+              ? 'Committee or HOA Administrator can schedule Quarterly Check-ins and General Assemblies here.'
+              : 'Try switching between Upcoming, Past, or All Meetings.'}
           </p>
         </div>
       ) : (
         <div className="space-y-5">
-          {meetings.map((m) => (
+          {filteredMeetings.map((m) => (
             <div
               key={m.id}
               className="bg-white rounded-2xl border border-stone-200 p-6 space-y-5 shadow-xs"
@@ -342,6 +456,18 @@ export const MeetingsPage: React.FC = () => {
               </div>
             </div>
           ))}
+
+          {hasMore && (
+            <div className="text-center pt-2">
+              <button
+                onClick={() => loadMeetings(true)}
+                disabled={loadingMore}
+                className="px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700"
+              >
+                {loadingMore ? 'Loading older meetings...' : 'Load Older Meetings'}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

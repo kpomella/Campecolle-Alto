@@ -1,12 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { addDoc, collection, doc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  addDoc,
+  collection,
+  doc,
+  DocumentSnapshot,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  updateDoc,
+} from 'firebase/firestore';
 import {
   AlertCircle,
   Camera,
-  Check,
   Clock,
   FileText,
   Plus,
+  Search,
   ThumbsDown,
   ThumbsUp,
   Wrench,
@@ -69,6 +80,11 @@ export const TicketsPage: React.FC = () => {
   const { profile } = useAuth();
   const [tickets, setTickets] = useState<MaintenanceTicket[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [statusTab, setStatusTab] = useState<'open' | 'vote' | 'closed' | 'all'>('open');
+  const [searchQuery, setSearchQuery] = useState('');
   const [creating, setCreating] = useState(false);
 
   // New ticket form
@@ -92,22 +108,64 @@ export const TicketsPage: React.FC = () => {
     profile?.role === 'administrator';
   const isCommittee = profile?.role === 'committee';
 
-  const loadTickets = async () => {
-    setLoading(true);
+  const PAGE_SIZE = 20;
+
+  const loadTickets = async (append = false) => {
+    if (append) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     try {
-      const q = query(collection(db, 'tickets'), orderBy('createdAt', 'desc'));
+      const constraints = [
+        orderBy('createdAt', 'desc'),
+        ...(append && lastDoc ? [startAfter(lastDoc)] : []),
+        limit(PAGE_SIZE),
+      ];
+      const q = query(collection(db, 'tickets'), ...constraints);
       const snap = await getDocs(q);
-      setTickets(snap.docs.map((d) => ({ id: d.id, ...d.data() } as MaintenanceTicket)));
+      const batch = snap.docs.map((d) => ({ id: d.id, ...d.data() } as MaintenanceTicket));
+      setLastDoc(snap.docs[snap.docs.length - 1] || null);
+      setHasMore(snap.docs.length === PAGE_SIZE);
+      if (append) {
+        setTickets((prev) => {
+          const ids = new Set(prev.map((x) => x.id));
+          return [...prev, ...batch.filter((b) => !ids.has(b.id))];
+        });
+      } else {
+        setTickets(batch);
+      }
     } catch (err) {
       console.error('Error loading tickets:', err);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    loadTickets();
+    loadTickets(false);
   }, []);
+
+  const filteredTickets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return tickets.filter((tk) => {
+      if (statusTab === 'open' && (tk.status === 'completed' || tk.status === 'rejected')) {
+        return false;
+      }
+      if (statusTab === 'vote' && tk.status !== 'awaiting_committee_vote') {
+        return false;
+      }
+      if (statusTab === 'closed' && tk.status !== 'completed' && tk.status !== 'rejected') {
+        return false;
+      }
+      if (q) {
+        const hay = `${tk.title} ${tk.location} ${tk.description} ${tk.reporterName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [tickets, statusTab, searchQuery]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -304,20 +362,60 @@ export const TicketsPage: React.FC = () => {
         </form>
       )}
 
+      {!loading && tickets.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200 p-3.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ['open', 'Open / Active'],
+                ['vote', 'Awaiting Vote'],
+                ['closed', 'Completed / Closed'],
+                ['all', 'All'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setStatusTab(key)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                  statusTab === key
+                    ? 'bg-stone-900 text-white border-stone-900'
+                    : 'bg-stone-50 text-stone-700 border-stone-300 hover:border-amber-500'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search tickets..."
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="text-sm text-stone-500">Loading tickets...</div>
-      ) : tickets.length === 0 ? (
+      ) : filteredTickets.length === 0 ? (
         <div className="bg-white rounded-2xl border border-stone-200 p-8 text-center space-y-2">
           <Wrench className="mx-auto text-stone-400" size={32} />
-          <div className="font-semibold text-stone-800">No active work tickets</div>
+          <div className="font-semibold text-stone-800">
+            {tickets.length === 0 ? 'No active work tickets' : 'No tickets match this filter'}
+          </div>
           <p className="text-sm text-stone-500">
-            Submit a common-area maintenance ticket to collaborate with the Property Manager and
-            the Committee.
+            {tickets.length === 0
+              ? 'Submit a common-area maintenance ticket to collaborate with the Property Manager and the Committee.'
+              : 'Try switching tabs or clearing your search.'}
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          {tickets.map((tk) => {
+          {filteredTickets.map((tk) => {
             const slaDays = daysRemaining(tk.slaDueDate);
             return (
               <div
@@ -558,6 +656,18 @@ export const TicketsPage: React.FC = () => {
               </div>
             );
           })}
+
+          {hasMore && (
+            <div className="text-center pt-2">
+              <button
+                onClick={() => loadTickets(true)}
+                disabled={loadingMore}
+                className="px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700"
+              >
+                {loadingMore ? 'Loading older tickets...' : 'Load Older Tickets'}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
