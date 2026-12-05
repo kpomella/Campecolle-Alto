@@ -47,7 +47,7 @@ service cloud.firestore {
     }
 
     match /settings/{id} {
-      allow read: if isStaffOrCommittee();
+      allow read: if isSignedIn();
       allow write: if isCommitteeOrAdmin();
     }
   }

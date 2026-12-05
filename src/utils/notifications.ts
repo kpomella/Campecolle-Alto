@@ -1,10 +1,22 @@
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
-import { MonthlyInspection } from '../types';
+import {
+  FineNotice,
+  MaintenanceTicket,
+  MeetingRecord,
+  MonthlyInspection,
+  UserRole,
+} from '../types';
 
 export interface NotificationSettings {
   webhookUrl: string;
   enabled: boolean;
+}
+
+interface AllowlistDoc {
+  email: string;
+  role?: UserRole;
+  unitNumber?: string | null;
 }
 
 export async function getNotificationSettings(): Promise<NotificationSettings> {
@@ -19,26 +31,49 @@ export async function getNotificationSettings(): Promise<NotificationSettings> {
   };
 }
 
-export async function sendInspectionPublishedAlert(
-  report: MonthlyInspection
+async function fetchAllowlist(): Promise<AllowlistDoc[]> {
+  const snap = await getDocs(collection(db, 'allowlist'));
+  return snap.docs
+    .map((d) => ({
+      email: d.id.trim(),
+      ...(d.data() as { role?: UserRole; unitNumber?: string | null }),
+    }))
+    .filter((entry) => entry.email.includes('@'));
+}
+
+async function postEmailWebhook(
+  bcc: string[],
+  subject: string,
+  body: string
 ): Promise<{ sent: boolean; recipientCount: number; reason?: string }> {
   const settings = await getNotificationSettings();
   if (!settings.enabled || !settings.webhookUrl) {
     return {
       sent: false,
       recipientCount: 0,
-      reason: 'Email webhook is not configured yet in Units & Users.',
+      reason: 'Email webhook is not enabled in Units & Users.',
     };
   }
-
-  const allowSnap = await getDocs(collection(db, 'allowlist'));
-  const emails = allowSnap.docs
-    .map((d) => d.id.trim())
-    .filter((em) => em.includes('@'));
-
-  if (emails.length === 0) {
-    return { sent: false, recipientCount: 0, reason: 'No allowlisted emails found.' };
+  if (bcc.length === 0) {
+    return { sent: false, recipientCount: 0, reason: 'No matching recipients found.' };
   }
+
+  // Use text/plain + no-cors so Google Apps Script Web App accepts browser POSTs cleanly
+  await fetch(settings.webhookUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ bcc, subject, body }),
+  });
+
+  return { sent: true, recipientCount: bcc.length };
+}
+
+export async function sendInspectionPublishedAlert(
+  report: MonthlyInspection
+): Promise<{ sent: boolean; recipientCount: number; reason?: string }> {
+  const allowlist = await fetchAllowlist();
+  const emails = allowlist.map((e) => e.email);
 
   const allItems = [...report.infrastructureItems, ...report.poolItems];
   const passCount = allItems.filter((i) => i.status === 'pass').length;
@@ -66,17 +101,104 @@ export async function sendInspectionPublishedAlert(
     .filter((line) => line !== undefined)
     .join('\n');
 
-  // Use text/plain + no-cors so Google Apps Script Web App accepts browser POSTs cleanly
-  await fetch(settings.webhookUrl, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      bcc: emails,
-      subject,
-      body,
-    }),
-  });
+  return postEmailWebhook(emails, subject, body);
+}
 
-  return { sent: true, recipientCount: emails.length };
+export async function sendNewTicketAlert(
+  ticket: MaintenanceTicket
+): Promise<{ sent: boolean; recipientCount: number; reason?: string }> {
+  const allowlist = await fetchAllowlist();
+  const staffRoles: UserRole[] = ['property_manager', 'administrator', 'committee'];
+  const emails = allowlist
+    .filter((e) => e.role && staffRoles.includes(e.role))
+    .map((e) => e.email);
+
+  const subject = `Campecolle Alto — New Work Ticket: ${ticket.title}`;
+  const body = [
+    `A new common-area work ticket has been submitted in the Campecolle Alto Portal.`,
+    ``,
+    `Title: ${ticket.title}`,
+    `Location: ${ticket.location}`,
+    `Reported By: ${ticket.reporterName}${ticket.unitNumber ? ` (Unit ${ticket.unitNumber})` : ''}`,
+    `Auto-Recommended Article 26 Tier: ${ticket.tier.toUpperCase()}`,
+    ``,
+    `Description:`,
+    ticket.description,
+    ``,
+    `View and triage this ticket in the portal:`,
+    `https://campecolle-alto.web.app/tickets`,
+    ``,
+    `— Campecolle Alto Community Portal`,
+  ].join('\n');
+
+  return postEmailWebhook(emails, subject, body);
+}
+
+export async function sendMeetingScheduledAlert(
+  meeting: MeetingRecord
+): Promise<{ sent: boolean; recipientCount: number; reason?: string }> {
+  const allowlist = await fetchAllowlist();
+  const emails = allowlist.map((e) => e.email);
+
+  const agendaText =
+    meeting.agendaItems.length > 0
+      ? `\nAgenda:\n${meeting.agendaItems.map((a, i) => `${i + 1}. ${a}`).join('\n')}`
+      : '';
+
+  const subject = `Campecolle Alto — Meeting Scheduled: ${meeting.title}`;
+  const body = [
+    `Hello Campecolle Alto Community,`,
+    ``,
+    `A new community meeting has been scheduled:`,
+    ``,
+    `Meeting: ${meeting.title}`,
+    `Type: ${meeting.meetingType.replace(/_/g, ' ')}`,
+    `Date & Time: ${meeting.dateTime.replace('T', ' ')} CET`,
+    meeting.videoLink ? `Video Link: ${meeting.videoLink}` : '',
+    agendaText,
+    ``,
+    `You can submit Advance Budget Questions (at least 5 business days prior) or register a Digital Proxy (Delega) in the portal:`,
+    `https://campecolle-alto.web.app/meetings`,
+    ``,
+    `— Campecolle Alto Community Portal`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  return postEmailWebhook(emails, subject, body);
+}
+
+export async function sendFineIssuedAlert(
+  fine: FineNotice
+): Promise<{ sent: boolean; recipientCount: number; reason?: string }> {
+  const allowlist = await fetchAllowlist();
+  const emails = allowlist
+    .filter((e) => e.unitNumber === fine.unitNumber)
+    .map((e) => e.email);
+
+  const subject = `Campecolle Alto — Official Notice for Unit ${fine.unitNumber} (€${fine.amountEur.toFixed(2)})`;
+  const body = [
+    `Hello Unit ${fine.unitNumber} Owner,`,
+    ``,
+    `An official fine or direct-cost responsibility notice has been issued for Unit ${fine.unitNumber} by ${fine.issuedByName}.`,
+    ``,
+    `Policy Reference: ${fine.policyArticle}`,
+    `Amount Due: €${fine.amountEur.toFixed(2)}`,
+    `Due Date: ${fine.dueDate}`,
+    ``,
+    `Details (EN):`,
+    fine.descriptionEn,
+    fine.descriptionIt && fine.descriptionIt !== fine.descriptionEn
+      ? `\nDettagli (IT):\n${fine.descriptionIt}`
+      : '',
+    ``,
+    `Please log in to the Campecolle Alto Portal to view photo evidence, acknowledge, or contest this notice:`,
+    `https://campecolle-alto.web.app/fines`,
+    ``,
+    `— Campecolle Alto Community Portal`,
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
+
+  return postEmailWebhook(emails, subject, body);
 }

@@ -219,10 +219,11 @@ export const AdminUsersPage: React.FC = () => {
           </h2>
         </div>
         <p className="text-xs text-stone-600 leading-relaxed">
-          Paste your deployed Google Apps Script Web App URL below. When the Property Manager
-          clicks{' '}
-          <strong>Publish & Notify Community</strong> on a monthly inspection report, all
-          allowlisted community members will automatically receive one BCC email alert.
+          Paste your deployed Google Apps Script Web App URL below. When enabled, automatic email
+          alerts are sent for: <strong>Monthly Reports published</strong> (all owners),{' '}
+          <strong>New Work Tickets</strong> (Property Manager, HOA Administrator &amp; Committee),{' '}
+          <strong>Meetings Scheduled</strong> (all owners), and{' '}
+          <strong>Fines / Direct Charges</strong> (the fined unit’s owner(s)).
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
@@ -247,7 +248,7 @@ export const AdminUsersPage: React.FC = () => {
               onChange={(e) => setAlertsEnabled(e.target.checked)}
               className="rounded border-stone-300 text-amber-600"
             />
-            <span>Enable automatic email alerts on Monthly Report publish</span>
+            <span>Enable automatic community email alerts</span>
           </label>
           {webhookSaved && <span className="text-xs font-semibold text-emerald-700">{webhookSaved}</span>}
         </div>

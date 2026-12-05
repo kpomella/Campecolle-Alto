@@ -15,6 +15,7 @@ import { CalendarDays, MessageSquarePlus, Plus, UserCheck, Video } from 'lucide-
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { MeetingRecord, MeetingType } from '../types';
+import { sendMeetingScheduledAlert } from '../utils/notifications';
 
 export const MeetingsPage: React.FC = () => {
   const { profile } = useAuth();
@@ -26,6 +27,7 @@ export const MeetingsPage: React.FC = () => {
   const [timeTab, setTimeTab] = useState<'upcoming' | 'past' | 'all'>('all');
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [creating, setCreating] = useState(false);
+  const [alertBanner, setAlertBanner] = useState<string | null>(null);
 
   // Create meeting form
   const [title, setTitle] = useState('');
@@ -115,12 +117,23 @@ export const MeetingsPage: React.FC = () => {
       createdAt: new Date().toISOString(),
     };
     const refDoc = await addDoc(collection(db, 'meetings'), payload);
-    setMeetings((prev) => [{ id: refDoc.id, ...payload }, ...prev]);
+    const created: MeetingRecord = { id: refDoc.id, ...payload };
+    setMeetings((prev) => [created, ...prev]);
     setCreating(false);
     setTitle('');
     setDateTime('');
     setVideoLink('');
     setAgendaText('');
+    try {
+      const res = await sendMeetingScheduledAlert(created);
+      if (res.sent) {
+        setAlertBanner(
+          `Meeting scheduled! Email alert sent to ${res.recipientCount} community members.`
+        );
+      }
+    } catch (emailErr) {
+      console.error('Meeting email alert failed:', emailErr);
+    }
   };
 
   const handleAddBudgetQuestion = async (m: MeetingRecord) => {
@@ -186,6 +199,12 @@ export const MeetingsPage: React.FC = () => {
           </button>
         )}
       </div>
+
+      {alertBanner && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900">
+          {alertBanner}
+        </div>
+      )}
 
       {creating && (
         <form

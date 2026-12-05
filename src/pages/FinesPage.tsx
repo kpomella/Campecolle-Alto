@@ -16,6 +16,7 @@ import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { FineNotice, FineStatus, UNIT_OPTIONS } from '../types';
 import { uploadPhotos } from '../utils/upload';
+import { sendFineIssuedAlert } from '../utils/notifications';
 
 export const FinesPage: React.FC = () => {
   const { profile, lang, t } = useAuth();
@@ -29,6 +30,7 @@ export const FinesPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'active' | 'contested' | 'paid' | 'all'>('active');
   const [unitFilter, setUnitFilter] = useState<string>('all');
   const [creating, setCreating] = useState(false);
+  const [alertBanner, setAlertBanner] = useState<string | null>(null);
 
   // Issue form
   const [unitNumber, setUnitNumber] = useState<string>(UNIT_OPTIONS[0]);
@@ -105,12 +107,27 @@ export const FinesPage: React.FC = () => {
         issuedAt: new Date().toISOString(),
       };
       const refDoc = await addDoc(collection(db, 'fines'), payload);
-      setFines((prev) => [{ id: refDoc.id, ...payload }, ...prev]);
+      const created: FineNotice = { id: refDoc.id, ...payload };
+      setFines((prev) => [created, ...prev]);
       setCreating(false);
       setAmountEur('');
       setDescriptionEn('');
       setDescriptionIt('');
       setPhotoFiles(null);
+      try {
+        const res = await sendFineIssuedAlert(created);
+        if (res.sent) {
+          setAlertBanner(
+            `Official notice issued! Email notification sent to Unit ${created.unitNumber} (${res.recipientCount} recipient${res.recipientCount === 1 ? '' : 's'}).`
+          );
+        } else {
+          setAlertBanner(
+            `Official notice issued for Unit ${created.unitNumber}. (${res.reason || 'No email sent.'})`
+          );
+        }
+      } catch (emailErr) {
+        console.error('Fine email alert failed:', emailErr);
+      }
     } catch (err) {
       alert('Could not issue fine notice.');
       console.error(err);
@@ -163,6 +180,12 @@ export const FinesPage: React.FC = () => {
           </button>
         )}
       </div>
+
+      {alertBanner && (
+        <div className="no-print p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900">
+          {alertBanner}
+        </div>
+      )}
 
       {creating && (
         <form

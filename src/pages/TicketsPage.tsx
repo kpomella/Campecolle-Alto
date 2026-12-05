@@ -32,6 +32,7 @@ import {
   TicketStatus,
 } from '../types';
 import { uploadPhotos } from '../utils/upload';
+import { sendNewTicketAlert } from '../utils/notifications';
 
 const TIER_INFO: Record<ProcurementTier, { label: string; rule: string }> = {
   minor: { label: 'Minor Works (< €500)', rule: '1 quote · Fast-track Committee sign-off' },
@@ -86,6 +87,7 @@ export const TicketsPage: React.FC = () => {
   const [statusTab, setStatusTab] = useState<'open' | 'vote' | 'closed' | 'all'>('open');
   const [searchQuery, setSearchQuery] = useState('');
   const [creating, setCreating] = useState(false);
+  const [alertBanner, setAlertBanner] = useState<string | null>(null);
 
   // New ticket form
   const [title, setTitle] = useState('');
@@ -191,12 +193,23 @@ export const TicketsPage: React.FC = () => {
         updatedAt: now,
       };
       const refDoc = await addDoc(collection(db, 'tickets'), payload);
-      setTickets((prev) => [{ id: refDoc.id, ...payload }, ...prev]);
+      const created: MaintenanceTicket = { id: refDoc.id, ...payload };
+      setTickets((prev) => [created, ...prev]);
       setCreating(false);
       setTitle('');
       setLocation('');
       setDescription('');
       setPhotoFiles(null);
+      try {
+        const res = await sendNewTicketAlert(created);
+        if (res.sent) {
+          setAlertBanner(
+            `Ticket submitted! Email alert sent to Property Manager, HOA Administrator & Committee (${res.recipientCount} recipients).`
+          );
+        }
+      } catch (emailErr) {
+        console.error('Ticket email alert failed:', emailErr);
+      }
     } catch (err) {
       alert('Failed to submit ticket.');
       console.error(err);
@@ -272,6 +285,12 @@ export const TicketsPage: React.FC = () => {
           <span>{creating ? 'Cancel' : 'New Common-Area Ticket'}</span>
         </button>
       </div>
+
+      {alertBanner && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900">
+          {alertBanner}
+        </div>
+      )}
 
       {creating && (
         <form
