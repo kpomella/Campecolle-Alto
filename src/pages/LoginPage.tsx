@@ -178,8 +178,8 @@ export const LoginPage: React.FC = () => {
                 email and password.
               </p>
               <p>
-                <strong>Not on the allowlist?</strong> Ask a Committee member or Studio Fagnucci to
-                add your email under <em>Units & Users</em>.
+                <strong>Not on the allowlist?</strong> Ask a Committee member or the HOA
+                Administrator to add your email under <em>Units & Users</em>.
               </p>
             </div>
           )}

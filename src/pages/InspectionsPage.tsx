@@ -1,5 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { addDoc, collection, doc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  addDoc,
+  collection,
+  doc,
+  DocumentSnapshot,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  updateDoc,
+} from 'firebase/firestore';
 import {
   Bell,
   Camera,
@@ -41,6 +52,11 @@ export const InspectionsPage: React.FC = () => {
 
   const [reports, setReports] = useState<MonthlyInspection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [yearFilter, setYearFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'issues' | 'drafts'>('all');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingStatus, setEditingStatus] = useState<InspectionReportStatus>('draft');
@@ -68,12 +84,23 @@ export const InspectionsPage: React.FC = () => {
     profile?.role === 'committee' ||
     profile?.role === 'administrator';
 
-  const fetchReports = async () => {
-    setLoading(true);
+  const PAGE_SIZE = 12;
+
+  const fetchReports = async (append = false) => {
+    if (append) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     try {
-      const q = query(collection(db, 'inspections'), orderBy('inspectionDate', 'desc'));
+      const constraints = [
+        orderBy('inspectionDate', 'desc'),
+        ...(append && lastDoc ? [startAfter(lastDoc)] : []),
+        limit(PAGE_SIZE),
+      ];
+      const q = query(collection(db, 'inspections'), ...constraints);
       const snap = await getDocs(q);
-      const list = snap.docs
+      const batch = snap.docs
         .map((d) => {
           const data = d.data() as Omit<MonthlyInspection, 'id'>;
           return {
@@ -84,20 +111,55 @@ export const InspectionsPage: React.FC = () => {
         })
         .filter((rep) => canManage || rep.status === 'published');
 
-      setReports(list);
-      if (list.length > 0 && !selectedReport) {
-        setSelectedReport(list[0]);
+      setLastDoc(snap.docs[snap.docs.length - 1] || null);
+      setHasMore(snap.docs.length === PAGE_SIZE);
+
+      if (append) {
+        setReports((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          return [...prev, ...batch.filter((b) => !existingIds.has(b.id))];
+        });
+      } else {
+        setReports(batch);
+        if (batch.length > 0 && !selectedReport) {
+          setSelectedReport(batch[0]);
+        }
       }
     } catch (err) {
       console.error('Failed to load inspections:', err);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    fetchReports();
+    fetchReports(false);
   }, [canManage]);
+
+  const availableYears = useMemo(() => {
+    const yrs = new Set<string>();
+    for (const r of reports) {
+      const y = (r.reportingPeriod || r.inspectionDate || '').slice(0, 4);
+      if (y) yrs.add(y);
+    }
+    return Array.from(yrs).sort((a, b) => b.localeCompare(a));
+  }, [reports]);
+
+  const filteredReports = useMemo(() => {
+    return reports.filter((rep) => {
+      const yr = (rep.reportingPeriod || rep.inspectionDate || '').slice(0, 4);
+      if (yearFilter !== 'all' && yr !== yearFilter) return false;
+      if (statusFilter === 'drafts' && rep.status !== 'draft') return false;
+      if (statusFilter === 'issues') {
+        const hasIssue = [...rep.infrastructureItems, ...rep.poolItems].some(
+          (i) => i.status !== 'pass'
+        );
+        if (!hasIssue) return false;
+      }
+      return true;
+    });
+  }, [reports, yearFilter, statusFilter]);
 
   const startNewReport = () => {
     setEditingId(null);
@@ -462,7 +524,7 @@ export const InspectionsPage: React.FC = () => {
                 rows={3}
                 value={summaryNotes}
                 onChange={(e) => setSummaryNotes(e.target.value)}
-                placeholder="Overall property status for Committee & Studio Fagnucci..."
+                placeholder="Overall property status for Committee & HOA Administrator..."
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
               />
             </div>
@@ -526,50 +588,150 @@ export const InspectionsPage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid lg:grid-cols-12 gap-6">
-          {/* History List */}
-          <div className="no-print lg:col-span-4 space-y-2">
-            {reports.map((rep) => {
-              const issuesCount = [...rep.infrastructureItems, ...rep.poolItems].filter(
-                (i) => i.status !== 'pass'
-              ).length;
-              const isDraft = rep.status === 'draft';
-              return (
+        <div className="space-y-4">
+          {/* Year & Status Filter Bar */}
+          <div className="no-print flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200 p-3.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-stone-500 mr-1">Year:</span>
+              <button
+                onClick={() => setYearFilter('all')}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                  yearFilter === 'all'
+                    ? 'bg-stone-900 text-white border-stone-900'
+                    : 'bg-stone-50 text-stone-700 border-stone-300 hover:border-amber-500'
+                }`}
+              >
+                All
+              </button>
+              {availableYears.map((yr) => (
                 <button
-                  key={rep.id}
-                  onClick={() => setSelectedReport(rep)}
-                  className={`w-full text-left p-4 rounded-xl border transition-colors ${
-                    selectedReport?.id === rep.id
-                      ? 'bg-amber-50 border-amber-500'
-                      : 'bg-white border-stone-200 hover:bg-stone-50'
+                  key={yr}
+                  onClick={() => setYearFilter(yr)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                    yearFilter === yr
+                      ? 'bg-stone-900 text-white border-stone-900'
+                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:border-amber-500'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-stone-900">{rep.reportingPeriod}</span>
-                    <div className="flex items-center gap-1.5">
-                      {isDraft && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-900 text-amber-300 uppercase">
-                          Draft
-                        </span>
-                      )}
-                      <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                          issuesCount === 0
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {issuesCount === 0 ? 'All Pass' : `${issuesCount} Attn/Fail`}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-xs text-stone-500 mt-1">
-                    Inspected {rep.inspectionDate} · {rep.managerName}
-                  </div>
+                  {yr}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all', 'issues', ...(canManage ? ['drafts'] : [])] as const).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setStatusFilter(f as 'all' | 'issues' | 'drafts')}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                    statusFilter === f
+                      ? 'bg-amber-600 text-white border-amber-600'
+                      : 'bg-white text-stone-700 border-stone-300 hover:border-amber-500'
+                  }`}
+                >
+                  {f === 'all' ? 'All Reports' : f === 'issues' ? 'Issues Only' : 'Drafts'}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {/* Mobile Compact Dropdown Selector (avoids scrolling past 100 cards on phones) */}
+          <div className="no-print lg:hidden bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2">
+            <label className="block text-xs font-semibold text-stone-600">
+              Select Monthly Report ({filteredReports.length})
+            </label>
+            <select
+              value={selectedReport?.id || ''}
+              onChange={(e) => {
+                const found = filteredReports.find((r) => r.id === e.target.value);
+                if (found) setSelectedReport(found);
+              }}
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm font-medium text-stone-900"
+            >
+              {filteredReports.map((rep) => {
+                const issuesCount = [...rep.infrastructureItems, ...rep.poolItems].filter(
+                  (i) => i.status !== 'pass'
+                ).length;
+                return (
+                  <option key={rep.id} value={rep.id}>
+                    {rep.reportingPeriod}
+                    {rep.status === 'draft' ? ' [DRAFT]' : ''} — {rep.inspectionDate} (
+                    {issuesCount === 0 ? 'All Pass' : `${issuesCount} Attn/Fail`})
+                  </option>
+                );
+              })}
+            </select>
+            {hasMore && (
+              <button
+                onClick={() => fetchReports(true)}
+                disabled={loadingMore}
+                className="w-full py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50"
+              >
+                {loadingMore ? 'Loading older reports...' : 'Load Older Reports'}
+              </button>
+            )}
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-6 items-start">
+            {/* Desktop Scrollable History Sidebar */}
+            <div className="no-print hidden lg:flex lg:flex-col lg:col-span-4 space-y-2 max-h-[78vh] overflow-y-auto pr-1">
+              {filteredReports.length === 0 ? (
+                <div className="p-4 rounded-xl bg-white border border-stone-200 text-xs text-stone-500">
+                  No reports match this filter.
+                </div>
+              ) : (
+                filteredReports.map((rep) => {
+                  const issuesCount = [...rep.infrastructureItems, ...rep.poolItems].filter(
+                    (i) => i.status !== 'pass'
+                  ).length;
+                  const isDraft = rep.status === 'draft';
+                  return (
+                    <button
+                      key={rep.id}
+                      onClick={() => setSelectedReport(rep)}
+                      className={`w-full text-left p-4 rounded-xl border transition-colors ${
+                        selectedReport?.id === rep.id
+                          ? 'bg-amber-50 border-amber-500'
+                          : 'bg-white border-stone-200 hover:bg-stone-50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-stone-900">{rep.reportingPeriod}</span>
+                        <div className="flex items-center gap-1.5">
+                          {isDraft && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-900 text-amber-300 uppercase">
+                              Draft
+                            </span>
+                          )}
+                          <span
+                            className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                              issuesCount === 0
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {issuesCount === 0 ? 'All Pass' : `${issuesCount} Attn/Fail`}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-xs text-stone-500 mt-1">
+                        Inspected {rep.inspectionDate} · {rep.managerName}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+
+              {hasMore && (
+                <button
+                  onClick={() => fetchReports(true)}
+                  disabled={loadingMore}
+                  className="w-full py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700"
+                >
+                  {loadingMore ? 'Loading older reports...' : 'Load Older Reports'}
+                </button>
+              )}
+            </div>
 
           {/* Report Detail (Printable) */}
           {selectedReport && (
@@ -698,6 +860,7 @@ export const InspectionsPage: React.FC = () => {
               </div>
             </div>
           )}
+          </div>
         </div>
       )}
     </div>

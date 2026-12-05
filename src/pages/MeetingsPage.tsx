@@ -218,7 +218,7 @@ export const MeetingsPage: React.FC = () => {
           <CalendarDays className="mx-auto text-stone-400" size={32} />
           <div className="font-semibold text-stone-800">No meetings scheduled yet</div>
           <p className="text-sm text-stone-500">
-            Committee or Studio Fagnucci can schedule Quarterly Check-ins and General Assemblies
+            Committee or HOA Administrator can schedule Quarterly Check-ins and General Assemblies
             here.
           </p>
         </div>

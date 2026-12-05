@@ -86,7 +86,7 @@ export const DashboardPage: React.FC = () => {
     {
       to: '/fines',
       title: t.nav.fines,
-      desc: 'Studio Fagnucci direct-cost & rule enforcement ledger',
+      desc: 'HOA Administrator direct-cost & rule enforcement ledger',
       stat: `${unpaidFines} Active`,
       icon: FileWarning,
       color: 'bg-red-50 text-red-700 border-red-200',

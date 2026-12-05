@@ -80,9 +80,9 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Open Work Tickets',
             steps: [
               'Go to Work Tickets and click "New Common-Area Ticket".',
-              'Enter an Issue Title, Location (e.g., Front Gate or Pool Deck), Estimated Procurement Tier, and Description.',
+              'Enter an Issue Title, Location (e.g., Front Gate or Pool Deck), and Description (the Article 26 procurement tier is automatically recommended based on your description).',
               'Optionally attach photos from your phone or computer (photos are automatically compressed).',
-              'Click "Submit Ticket". You can follow Tony’s status note, attached contractor quotes, and the 14-day Committee vote countdown right on the ticket card.',
+              'Click "Submit Ticket". You can follow the Property Manager’s status note, attached contractor quotes, and the 14-day Committee vote countdown right on the ticket card.',
               'Note: Tickets are strictly for common property & shared infrastructure (Article 25). Private interior repairs are arranged independently.',
             ],
           },
@@ -101,14 +101,14 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
           {
             id: 'owner-fines',
             title: '4. View, Acknowledge, or Contest a Fine / Direct Charge',
-            summary: 'Review notices issued by Studio Fagnucci for your unit.',
+            summary: 'Review notices issued by the HOA Administrator for your unit.',
             route: '/fines',
             routeLabel: 'Open Fines & Billing',
             steps: [
               'Go to Fines & Billing to see any fines or direct-cost notices issued to your unit (e.g., pool furniture damage).',
               'Switch EN/IT in the sidebar to read the notice in English or Italian, or click "Print EN/IT Notice".',
-              'Click "Acknowledge" to confirm receipt, or click "Contest / Dispute" to record your written dispute reason for Studio Fagnucci.',
-              'Once your bank transfer (bonifico) is received, Studio Fagnucci marks the notice as Paid.',
+              'Click "Acknowledge" to confirm receipt, or click "Contest / Dispute" to record your written dispute reason for the HOA Administrator.',
+              'Once your bank transfer (bonifico) is received, the HOA Administrator marks the notice as Paid.',
             ],
           },
           {
@@ -187,8 +187,8 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             route: '/inspections',
             routeLabel: 'Open Monthly Checklist',
             steps: [
-              'In Monthly Checklist, review Tony’s submitted readings, Attn/Fail flags, contractor escalations, and photos.',
-              'In Fines & Billing, Committee members can view all unit notices, assist Federica in issuing notices if required, and mark notices Paid upon confirmation.',
+              'In Monthly Checklist, review the Property Manager’s submitted readings, Attn/Fail flags, contractor escalations, and photos.',
+              'In Fines & Billing, Committee members can view all unit notices, assist the HOA Administrator in issuing notices if required, and mark notices Paid upon confirmation.',
             ],
           },
         ],
@@ -229,7 +229,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       },
       administrator: {
         role: 'administrator',
-        label: 'Administrator (Studio Fagnucci)',
+        label: 'HOA Administrator',
         tagline: 'Issue EN/IT fines & direct charges, mark bank transfers paid, schedule assemblies, and manage units.',
         workflows: [
           {
@@ -266,7 +266,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Open Units & Users',
             steps: [
               'In Units & Users, add or remove owner emails whenever a unit changes hands or a co-owner needs access.',
-              'In Monthly Checklist, view Tony’s monthly reports and click "Export / Print PDF" to archive copies.',
+              'In Monthly Checklist, view the Property Manager’s monthly reports and click "Export / Print PDF" to archive copies.',
             ],
           },
         ],
@@ -330,7 +330,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       },
       {
         q: 'I get "email not on allowlist" when signing up. What should I do?',
-        a: 'Only pre-authorized Campecolle Alto owners and staff can create accounts. Ask a Committee member or Studio Fagnucci to add your email in the "Units & Users" page, then try First-Time Setup again.',
+        a: 'Only pre-authorized Campecolle Alto owners and staff can create accounts. Ask a Committee member or the HOA Administrator to add your email in the "Units & Users" page, then try First-Time Setup again.',
       },
       {
         q: 'Do photo uploads work from my phone?',
@@ -384,7 +384,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
               'Vai su "Ticket Manutenzione" e clicca "New Common-Area Ticket".',
               'Inserisci Titolo, Posizione (es. Cancello Principale o Piscina), fascia di spesa stimata e descrizione.',
               'Allega eventuali foto dal telefono o computer (vengono compresse automaticamente).',
-              'Invia il ticket per seguire gli aggiornamenti di Tony, i preventivi e il voto del Comitato entro 14 giorni.',
+              'Invia il ticket per seguire gli aggiornamenti del Gestore Proprietà, i preventivi e il voto del Comitato entro 14 giorni.',
               'Nota: I ticket riguardano esclusivamente le parti comuni (Articolo 25), non gli interventi privati.',
             ],
           },
@@ -403,14 +403,14 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
           {
             id: 'owner-fines',
             title: '4. Visualizza, Conferma o Contesta Sanzioni / Addebiti',
-            summary: 'Consulta eventuali avvisi emessi da Studio Fagnucci per la tua unità.',
+            summary: 'Consulta eventuali avvisi emessi dall’Amministratore Condominiale per la tua unità.',
             route: '/fines',
             routeLabel: 'Apri Sanzioni & Addebiti',
             steps: [
               'Apri "Sanzioni & Addebiti" per vedere gli avvisi associati alla tua unità.',
               'Usa il selettore EN/IT nel menu per leggere l’avviso in italiano o inglese, oppure clicca "Stampa Avviso EN/IT".',
-              'Clicca "Prendi Visione" per confermare oppure "Contesta" per inviare una motivazione scritta a Studio Fagnucci.',
-              'Una volta ricevuto il bonifico, Studio Fagnucci segnerà la voce come Pagata.',
+              'Clicca "Prendi Visione" per confermare oppure "Contesta" per inviare una motivazione scritta all’Amministratore Condominiale.',
+              'Una volta ricevuto il bonifico, l’Amministratore Condominiale segnerà la voce come Pagata.',
             ],
           },
           {
@@ -483,7 +483,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       },
       property_manager: {
         role: 'property_manager',
-        label: 'Gestore Proprietà (Tony)',
+        label: 'Gestore Proprietà',
         tagline: 'Compila la checklist mensile con foto, gestisci i ticket e allega i preventivi.',
         workflows: [
           {
@@ -517,7 +517,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       },
       administrator: {
         role: 'administrator',
-        label: 'Amministratore (Studio Fagnucci)',
+        label: 'Amministratore Condominiale',
         tagline: 'Emetti sanzioni e addebiti EN/IT, registra bonifici pagati, convoca assemblee e gestisci utenti.',
         workflows: [
           {
@@ -553,7 +553,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Apri Unità & Utenti',
             steps: [
               'In "Unità & Utenti" aggiungi o aggiorna le email dei proprietari e dei collaboratori.',
-              'In "Checklist Mensile" consulta i rapporti di Tony e usa "Esporta / Stampa PDF" per l’archivio.',
+              'In "Checklist Mensile" consulta i rapporti del Gestore Proprietà e usa "Esporta / Stampa PDF" per l’archivio.',
             ],
           },
         ],

@@ -20,8 +20,8 @@ export const translations = {
     roles: {
       owner: 'Unit Owner',
       committee: 'Committee Member',
-      property_manager: 'Property Manager (Tony)',
-      administrator: 'Administrator (Studio Fagnucci)',
+      property_manager: 'Property Manager',
+      administrator: 'HOA Administrator',
     },
     guest: {
       badge: 'Welcome to Campecolle Alto · Guest & Renter Guide',
@@ -59,7 +59,7 @@ export const translations = {
     },
     fines: {
       title: 'Fines & Direct-Cost Responsibility Ledger',
-      subtitle: 'Issued by Studio Fagnucci (Administrator) pursuant to Rules & Regulations',
+      subtitle: 'Issued by the HOA Administrator pursuant to Rules & Regulations',
       issueNew: 'Issue Fine / Direct Charge',
       unit: 'Unit #',
       article: 'Policy Article',
@@ -91,8 +91,8 @@ export const translations = {
     roles: {
       owner: 'Proprietario',
       committee: 'Membro Comitato',
-      property_manager: 'Gestore Proprietà (Tony)',
-      administrator: 'Amministratore (Studio Fagnucci)',
+      property_manager: 'Gestore Proprietà',
+      administrator: 'Amministratore Condominiale',
     },
     guest: {
       badge: 'Benvenuti a Campecolle Alto · Guida Ospiti',
@@ -130,7 +130,7 @@ export const translations = {
     },
     fines: {
       title: 'Registro Sanzioni e Addebiti Diretti',
-      subtitle: 'Emesso da Studio Fagnucci (Amministratore) ai sensi del Regolamento',
+      subtitle: 'Emesso dall’Amministratore Condominiale ai sensi del Regolamento',
       issueNew: 'Emetti Sanzione / Addebito',
       unit: 'Unità #',
       article: 'Articolo Regolamento',

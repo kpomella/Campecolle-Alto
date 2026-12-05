@@ -105,7 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!allowSnap.exists()) {
       await cred.user.delete();
       throw new Error(
-        'This email is not yet on the Campecolle Alto allowlist. Please ask the Committee or Studio Fagnucci to add your email first.'
+        'This email is not yet on the Campecolle Alto allowlist. Please ask the Committee or HOA Administrator to add your email first.'
       );
     }
     const data = allowSnap.data() as {

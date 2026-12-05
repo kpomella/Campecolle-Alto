@@ -29,6 +29,36 @@ const TIER_INFO: Record<ProcurementTier, { label: string; rule: string }> = {
   emergency: { label: 'Emergency Triage (≤ €1,000)', rule: 'Immediate stabilization authorized on the spot' },
 };
 
+function recommendProcurementTier(
+  title: string,
+  location: string,
+  description: string
+): ProcurementTier {
+  const text = `${title} ${location} ${description}`.toLowerCase();
+  if (
+    /\b(emergency|urgent|flood|flooding|burst|gas leak|propane|fire|smoke|spark|sparking|fallen tree|collapse|hazard|no water|no power|septic overflow|stuck open|broken glass|storm damage)\b/.test(
+      text
+    )
+  ) {
+    return 'emergency';
+  }
+  if (
+    /\b(resurface|repave|asphalt|retaining wall|structural|roof replacement|replace roof|pool heater replacement|septic replacement|excavat|renovation|major capital|rebuild)\b/.test(
+      text
+    )
+  ) {
+    return 'major';
+  }
+  if (
+    /\b(motor|pump|filter|heater|autoclave|camera|gutter|drain|drainage|tree removal|pruning|pressure wash|paint|tile|fence|electrical|plumbing|photocell|gate|valve|leak)\b/.test(
+      text
+    )
+  ) {
+    return 'standard';
+  }
+  return 'minor';
+}
+
 function daysRemaining(slaDueDate?: string): number | null {
   if (!slaDueDate) return null;
   const diff = new Date(slaDueDate).getTime() - Date.now();
@@ -45,9 +75,10 @@ export const TicketsPage: React.FC = () => {
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
-  const [tier, setTier] = useState<ProcurementTier>('minor');
   const [photoFiles, setPhotoFiles] = useState<FileList | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const recommendedTier = recommendProcurementTier(title, location, description);
 
   // Quote modal state
   const [quoteTicketId, setQuoteTicketId] = useState<string | null>(null);
@@ -55,7 +86,7 @@ export const TicketsPage: React.FC = () => {
   const [amountEur, setAmountEur] = useState('');
   const [englishSummary, setEnglishSummary] = useState('');
 
-  const isTonyOrAdmin =
+  const isStaffOrCommittee =
     profile?.role === 'property_manager' ||
     profile?.role === 'committee' ||
     profile?.role === 'administrator';
@@ -93,7 +124,7 @@ export const TicketsPage: React.FC = () => {
         reporterUid: profile.uid,
         reporterName: profile.displayName,
         status: 'submitted',
-        tier,
+        tier: recommendedTier,
         photoUrls,
         quotes: [],
         votes: [],
@@ -171,7 +202,8 @@ export const TicketsPage: React.FC = () => {
             Neighborhood Work Tickets & 14-Day SLA
           </h1>
           <p className="text-sm text-stone-600 mt-1">
-            Common-area maintenance with Tony · Article 26 procurement tiers & Committee voting.
+            Common-area maintenance with the Property Manager · Article 26 procurement tiers &
+            Committee voting.
           </p>
         </div>
         <button
@@ -220,23 +252,6 @@ export const TicketsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              Estimated Procurement Tier (Article 26)
-            </label>
-            <select
-              value={tier}
-              onChange={(e) => setTier(e.target.value as ProcurementTier)}
-              className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
-            >
-              {(Object.keys(TIER_INFO) as ProcurementTier[]).map((k) => (
-                <option key={k} value={k}>
-                  {TIER_INFO[k].label} — {TIER_INFO[k].rule}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
             <label className="block text-xs font-semibold text-stone-700 mb-1">Description</label>
             <textarea
               rows={3}
@@ -247,6 +262,17 @@ export const TicketsPage: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
             />
           </div>
+
+          {(title.trim() || description.trim()) && (
+            <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span className="text-stone-600">
+                Auto-recommended Article 26 tier (adjusted by Property Manager if needed):
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-900">
+                {TIER_INFO[recommendedTier].label}
+              </span>
+            </div>
+          )}
 
           <div>
             <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-700 cursor-pointer">
@@ -285,7 +311,8 @@ export const TicketsPage: React.FC = () => {
           <Wrench className="mx-auto text-stone-400" size={32} />
           <div className="font-semibold text-stone-800">No active work tickets</div>
           <p className="text-sm text-stone-500">
-            Submit a common-area maintenance ticket to collaborate with Tony and the Committee.
+            Submit a common-area maintenance ticket to collaborate with the Property Manager and
+            the Committee.
           </p>
         </div>
       ) : (
@@ -333,22 +360,39 @@ export const TicketsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {isTonyOrAdmin && (
-                    <select
-                      value={tk.status}
-                      onChange={(e) =>
-                        updateTicketField(tk.id, { status: e.target.value as TicketStatus })
-                      }
-                      className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-medium bg-stone-50"
-                    >
-                      <option value="submitted">Submitted</option>
-                      <option value="triaged">Triaged by Tony</option>
-                      <option value="awaiting_committee_vote">Awaiting Committee Vote</option>
-                      <option value="approved">Approved</option>
-                      <option value="in_progress">In Progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="rejected">Rejected</option>
-                    </select>
+                  {isStaffOrCommittee && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={tk.tier}
+                        onChange={(e) =>
+                          updateTicketField(tk.id, { tier: e.target.value as ProcurementTier })
+                        }
+                        aria-label="Procurement Tier"
+                        className="px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs font-medium bg-stone-50"
+                      >
+                        {(Object.keys(TIER_INFO) as ProcurementTier[]).map((k) => (
+                          <option key={k} value={k}>
+                            {TIER_INFO[k].label}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={tk.status}
+                        onChange={(e) =>
+                          updateTicketField(tk.id, { status: e.target.value as TicketStatus })
+                        }
+                        aria-label="Ticket Status"
+                        className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-medium bg-stone-50"
+                      >
+                        <option value="submitted">Submitted</option>
+                        <option value="triaged">Triaged by Property Manager</option>
+                        <option value="awaiting_committee_vote">Awaiting Committee Vote</option>
+                        <option value="approved">Approved</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="rejected">Rejected</option>
+                      </select>
+                    </div>
                   )}
                 </div>
 
@@ -368,10 +412,12 @@ export const TicketsPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Tony's Status Note & Contractor Follow-ups */}
+                {/* Property Manager Status Note & Contractor Follow-ups */}
                 <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div>
-                    <span className="font-semibold text-stone-800">Tony's Status Note: </span>
+                    <span className="font-semibold text-stone-800">
+                      Property Manager Status Note:{' '}
+                    </span>
                     <span className="text-stone-600">
                       {tk.tonyStatusNote || 'Pending inspection / triage.'}
                     </span>
@@ -384,7 +430,7 @@ export const TicketsPage: React.FC = () => {
                     >
                       Contractor follow-ups: {tk.contractorFollowUps}/2
                     </span>
-                    {isTonyOrAdmin && (
+                    {isStaffOrCommittee && (
                       <button
                         onClick={() =>
                           updateTicketField(tk.id, {
@@ -406,7 +452,7 @@ export const TicketsPage: React.FC = () => {
                       <FileText size={14} />
                       <span>Quotes / Preventivi ({tk.quotes.length})</span>
                     </span>
-                    {isTonyOrAdmin && (
+                    {isStaffOrCommittee && (
                       <button
                         onClick={() =>
                           setQuoteTicketId(quoteTicketId === tk.id ? null : tk.id)

@@ -89,8 +89,8 @@ export const AdminUsersPage: React.FC = () => {
           Units (1–14) & User Allowlist
         </h1>
         <p className="text-sm text-stone-600 mt-1">
-          Pre-authorize owners, Committee members, Tony, and Federica so they can activate their
-          Email/Password account.
+          Pre-authorize owners, Committee members, Property Manager, and HOA Administrator so they
+          can activate their Email/Password account.
         </p>
       </div>
 
@@ -123,8 +123,8 @@ export const AdminUsersPage: React.FC = () => {
           >
             <option value="owner">Owner</option>
             <option value="committee">Committee</option>
-            <option value="property_manager">Property Manager (Tony)</option>
-            <option value="administrator">Administrator (Federica)</option>
+            <option value="property_manager">Property Manager</option>
+            <option value="administrator">HOA Administrator</option>
           </select>
           <select
             value={unitNumber}
@@ -219,7 +219,8 @@ export const AdminUsersPage: React.FC = () => {
           </h2>
         </div>
         <p className="text-xs text-stone-600 leading-relaxed">
-          Paste your deployed Google Apps Script Web App URL below. When Tony clicks{' '}
+          Paste your deployed Google Apps Script Web App URL below. When the Property Manager
+          clicks{' '}
           <strong>Publish & Notify Community</strong> on a monthly inspection report, all
           allowlisted community members will automatically receive one BCC email alert.
         </p>
