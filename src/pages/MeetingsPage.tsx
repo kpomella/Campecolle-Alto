@@ -127,8 +127,12 @@ export const MeetingsPage: React.FC = () => {
     try {
       const res = await sendMeetingScheduledAlert(created);
       if (res.sent) {
+        const groupLabel =
+          res.audience === 'staff'
+            ? 'Committee, Property Manager & HOA Administrator'
+            : 'community members';
         setAlertBanner(
-          `Meeting scheduled! Email alert sent to ${res.recipientCount} community members.`
+          `Meeting scheduled! Email alert sent to ${res.recipientCount} ${groupLabel}.`
         );
       }
     } catch (emailErr) {

@@ -94,7 +94,7 @@ export async function sendInspectionPublishedAlert(
       : '',
     ``,
     `View the full report and photos in the Community Portal:`,
-    `https://campecolle-alto.web.app/inspections`,
+    `https://campecollealto.com/inspections`,
     ``,
     `— Campecolle Alto Community Portal`,
   ]
@@ -126,7 +126,7 @@ export async function sendNewTicketAlert(
     ticket.description,
     ``,
     `View and triage this ticket in the portal:`,
-    `https://campecolle-alto.web.app/tickets`,
+    `https://campecollealto.com/tickets`,
     ``,
     `— Campecolle Alto Community Portal`,
   ].join('\n');
@@ -136,9 +136,14 @@ export async function sendNewTicketAlert(
 
 export async function sendMeetingScheduledAlert(
   meeting: MeetingRecord
-): Promise<{ sent: boolean; recipientCount: number; reason?: string }> {
+): Promise<{ sent: boolean; recipientCount: number; audience: 'staff' | 'community'; reason?: string }> {
   const allowlist = await fetchAllowlist();
-  const emails = allowlist.map((e) => e.email);
+  const isCommitteeOnly = meeting.meetingType === 'committee_quarterly';
+  const staffRoles: UserRole[] = ['property_manager', 'administrator', 'committee'];
+
+  const emails = isCommitteeOnly
+    ? allowlist.filter((e) => e.role && staffRoles.includes(e.role)).map((e) => e.email)
+    : allowlist.map((e) => e.email);
 
   const agendaText =
     meeting.agendaItems.length > 0
@@ -146,10 +151,14 @@ export async function sendMeetingScheduledAlert(
       : '';
 
   const subject = `Campecolle Alto — Meeting Scheduled: ${meeting.title}`;
+  const greeting = isCommitteeOnly
+    ? `Hello Committee, Property Manager & HOA Administrator,`
+    : `Hello Campecolle Alto Community,`;
+
   const body = [
-    `Hello Campecolle Alto Community,`,
+    greeting,
     ``,
-    `A new community meeting has been scheduled:`,
+    `A new meeting has been scheduled:`,
     ``,
     `Meeting: ${meeting.title}`,
     `Type: ${meeting.meetingType.replace(/_/g, ' ')}`,
@@ -157,15 +166,16 @@ export async function sendMeetingScheduledAlert(
     meeting.videoLink ? `Video Link: ${meeting.videoLink}` : '',
     agendaText,
     ``,
-    `You can submit Advance Budget Questions (at least 5 business days prior) or register a Digital Proxy (Delega) in the portal:`,
-    `https://campecolle-alto.web.app/meetings`,
+    `View details, submit Advance Budget Questions, or register a Digital Proxy (Delega) in the portal:`,
+    `https://campecollealto.com/meetings`,
     ``,
     `— Campecolle Alto Community Portal`,
   ]
     .filter(Boolean)
     .join('\n');
 
-  return postEmailWebhook(emails, subject, body);
+  const res = await postEmailWebhook(emails, subject, body);
+  return { ...res, audience: isCommitteeOnly ? 'staff' : 'community' };
 }
 
 export async function sendFineIssuedAlert(
@@ -193,7 +203,7 @@ export async function sendFineIssuedAlert(
       : '',
     ``,
     `Please log in to the Campecolle Alto Portal to view photo evidence, acknowledge, or contest this notice:`,
-    `https://campecolle-alto.web.app/fines`,
+    `https://campecollealto.com/fines`,
     ``,
     `— Campecolle Alto Community Portal`,
   ]

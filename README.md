@@ -2,8 +2,8 @@
 
 A modern, bilingual (EN/IT) community governance and property management web app for **Campecolle Alto Condominio** (Località Molino Vitelli, Umbertide (PG), Umbria, Italy).
 
-- **Live Portal:** https://campecolle-alto.web.app
-- **Public Guest Pool & House Rules (EN/IT, no login):** https://campecolle-alto.web.app/guest-rules
+- **Live Portal:** https://campecollealto.com
+- **Public Guest Pool & House Rules (EN/IT, no login):** https://campecollealto.com/guest-rules
 
 ---
 
@@ -26,7 +26,7 @@ A modern, bilingual (EN/IT) community governance and property management web app
    - HOA Administrator and Committee can issue EN/IT notices by Unit (`1A`–`House 6`), Policy Article, Euro amount, due date, and photo evidence—automatically emailing the owner(s) of the fined unit.
    - Owners can acknowledge or contest notices; HOA Administrator marks notices **Paid** upon bank transfer (*bonifico*). Includes status/unit filters and pagination.
 5. **Meetings, Advance Budget Q&A & Digital Proxies (*Delega*)**
-   - Schedule 55-minute Quarterly Committee sessions and Semi-Annual Hybrid Assemblies with agendas and video links—automatically emailing the entire community.
+   - Schedule 55-minute Quarterly Committee sessions (auto-emails Committee, Property Manager & HOA Administrator) and Semi-Annual Hybrid Assemblies or Emergency meetings (auto-emails the entire community) with agendas and video links.
    - Owners submit written Advance Budget Questions (5 business days prior) and register digital proxies (*delega*) pursuant to Article 67 Disp. Att. c.c. Includes `Upcoming` / `Past` and Year filters + pagination.
 6. **Role-Based Help & User Guide (EN/IT)**
    - Step-by-step instructions tailored to each role (`Unit Owner`, `Committee Member`, `Property Manager`, `Administrator`), Role Permissions Matrix, Troubleshooting FAQ, and Login First-Time Setup help.

@@ -133,7 +133,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             route: '/guest-rules',
             routeLabel: 'Open Guest Pool & Rules',
             steps: [
-              'Share the public link https://campecolle-alto.web.app/guest-rules with guests before arrival.',
+              'Share the public link https://campecollealto.com/guest-rules with guests before arrival.',
               'Guests can toggle between English and Italiano in the top-right corner.',
               'Use the "Print for Unit / Pool House" button to print a clean copy for your rental binder.',
             ],
@@ -166,7 +166,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Open Meetings & Proxies',
             steps: [
               'Go to Meetings & Proxies and click "Schedule Meeting".',
-              'Choose the meeting type (Quarterly Committee 55-min, Semi-Annual General Assembly, or Emergency Triage), Date/Time (CET), optional video link, and Agenda Items (one per line). Publishing automatically emails the whole community.',
+              'Choose the meeting type (Quarterly Committee 55-min, Semi-Annual General Assembly, or Emergency Triage), Date/Time (CET), optional video link, and Agenda Items (one per line). Quarterly Committee meetings automatically email the Committee, Property Manager & HOA Administrator; General Assemblies and Emergency meetings email the entire community.',
               'Before the meeting, review owners’ Advance Budget Questions and the list of registered Digital Proxies (Deleghe) directly on the meeting card.',
             ],
           },
@@ -344,11 +344,11 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       },
       {
         q: 'When does the portal send automatic email notifications?',
-        a: 'When enabled under Units & Users → Community Email Alerts: (1) Publishing a Monthly Checklist emails all owners; (2) Submitting a Work Ticket emails the Property Manager, HOA Administrator & Committee; (3) Scheduling a Meeting emails the whole community; (4) Issuing a Fine or Direct Charge emails the owner(s) of that unit.',
+        a: 'When enabled under Units & Users → Community Email Alerts: (1) Publishing a Monthly Checklist emails all owners; (2) Submitting a Work Ticket emails the Property Manager, HOA Administrator & Committee; (3) Committee Meetings email the Committee, Property Manager & HOA Administrator, while General Assemblies and Emergency Meetings email the whole community; (4) Issuing a Fine or Direct Charge emails the owner(s) of that unit.',
       },
       {
         q: 'Do my rental guests need an account to see the pool rules?',
-        a: 'No! Share https://campecolle-alto.web.app/guest-rules with them. It is completely public, works in English and Italian, and can be printed for your unit.',
+        a: 'No! Share https://campecollealto.com/guest-rules with them. It is completely public, works in English and Italian, and can be printed for your unit.',
       },
     ],
   },
@@ -438,7 +438,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             route: '/guest-rules',
             routeLabel: 'Apri Regole Piscina Ospiti',
             steps: [
-              'Invia agli ospiti il link pubblico https://campecolle-alto.web.app/guest-rules prima dell’arrivo.',
+              'Invia agli ospiti il link pubblico https://campecollealto.com/guest-rules prima dell’arrivo.',
               'Gli ospiti possono scegliere tra Italiano e English in alto a destra e consultare i numeri di emergenza (118/112) e la regola dell’asciugamano.',
             ],
           },
@@ -627,11 +627,11 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       },
       {
         q: 'Quando il portale invia notifiche email automatiche?',
-        a: 'Quando abilitate in Unità & Utenti: (1) Pubblicazione Checklist Mensile → tutti i proprietari; (2) Nuovo Ticket → Gestore Proprietà, Amministratore e Comitato; (3) Nuova Assemblea/Riunione → tutta la comunità; (4) Nuova Sanzione/Addebito → proprietario dell’unità interessata.',
+        a: 'Quando abilitate in Unità & Utenti: (1) Pubblicazione Checklist Mensile → tutti i proprietari; (2) Nuovo Ticket → Gestore Proprietà, Amministratore e Comitato; (3) Riunioni Comitato → Comitato, Gestore e Amministratore, mentre Assemblee Generali e di Emergenza → tutta la comunità; (4) Nuova Sanzione/Addebito → proprietario dell’unità interessata.',
       },
       {
         q: 'Gli ospiti in affitto devono registrarsi per leggere le regole della piscina?',
-        a: 'No! Condividi il link pubblico https://campecolle-alto.web.app/guest-rules — è accessibile senza login, in italiano e inglese, e pronto per la stampa.',
+        a: 'No! Condividi il link pubblico https://campecollealto.com/guest-rules — è accessibile senza login, in italiano e inglese, e pronto per la stampa.',
       },
     ],
   },

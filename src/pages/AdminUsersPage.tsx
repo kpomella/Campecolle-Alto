@@ -222,7 +222,8 @@ export const AdminUsersPage: React.FC = () => {
           Paste your deployed Google Apps Script Web App URL below. When enabled, automatic email
           alerts are sent for: <strong>Monthly Reports published</strong> (all owners),{' '}
           <strong>New Work Tickets</strong> (Property Manager, HOA Administrator &amp; Committee),{' '}
-          <strong>Meetings Scheduled</strong> (all owners), and{' '}
+          <strong>Committee Meetings</strong> (Property Manager, HOA Administrator &amp; Committee),{' '}
+          <strong>General &amp; Emergency Meetings</strong> (all owners), and{' '}
           <strong>Fines / Direct Charges</strong> (the fined unit’s owner(s)).
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
