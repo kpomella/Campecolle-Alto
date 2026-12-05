@@ -82,7 +82,8 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
               'Go to Work Tickets and click "New Common-Area Ticket".',
               'Enter an Issue Title, Location (e.g., Front Gate or Pool Deck), and Description (the Article 26 procurement tier is automatically recommended based on your description).',
               'Optionally attach photos from your phone or computer (photos are automatically compressed).',
-              'Click "Submit Ticket". You can follow the Property Manager’s status note, attached contractor quotes, and the 14-day Committee vote countdown right on the ticket card.',
+              'Click "Submit Ticket". The Property Manager, HOA Administrator, and Committee automatically receive an email alert, and you can follow status notes, contractor quotes, and the 14-day Committee vote countdown right on the ticket card.',
+              'Use the Open / Awaiting Vote / Closed tabs and search bar to filter tickets, or click "Load Older Tickets" to browse past history.',
               'Note: Tickets are strictly for common property & shared infrastructure (Article 25). Private interior repairs are arranged independently.',
             ],
           },
@@ -94,7 +95,8 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Open Monthly Checklist',
             steps: [
               'Open Monthly Checklist from the left menu.',
-              'Select any past month on the left to inspect utility readings (propane %, water meter, autoclave, septic, gate, cameras) and pool chemistry during pool season.',
+              'Use the Year and "Issues Only" filter pills (or the Select Monthly Report dropdown on mobile) to pick any month, and click "Load Older Reports" to browse older archives.',
+              'Inspect utility readings (propane %, water meter, autoclave, septic, gate, cameras) and pool chemistry during pool season.',
               'Click any attached photo thumbnail to view it full-size, or click "Export / Print PDF" to save a copy.',
             ],
           },
@@ -164,7 +166,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Open Meetings & Proxies',
             steps: [
               'Go to Meetings & Proxies and click "Schedule Meeting".',
-              'Choose the meeting type (Quarterly Committee 55-min, Semi-Annual General Assembly, or Emergency Triage), Date/Time (CET), optional video link, and Agenda Items (one per line).',
+              'Choose the meeting type (Quarterly Committee 55-min, Semi-Annual General Assembly, or Emergency Triage), Date/Time (CET), optional video link, and Agenda Items (one per line). Publishing automatically emails the whole community.',
               'Before the meeting, review owners’ Advance Budget Questions and the list of registered Digital Proxies (Deleghe) directly on the meeting card.',
             ],
           },
@@ -241,7 +243,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             steps: [
               'Open Fines & Billing (switch to IT in the sidebar if preferred) and click "Issue Fine / Direct Charge".',
               'Select the Unit (1A–House 6), Category (e.g., Pool Furniture / Direct Cost), Amount (€), Due Date, and Policy Article.',
-              'Enter the notice details in English and Italian, attach photo evidence if available, and click "Issue Official Notice".',
+              'Enter the notice details in English and Italian, attach photo evidence if available, and click "Issue Official Notice" — the fined unit’s owner(s) automatically receive an email notification.',
               'Monitor whether the owner has Acknowledged or Contested the notice. Click "Print EN/IT Notice" for formal record-keeping.',
               'When payment arrives via bank transfer (bonifico), click "Mark Paid (Bonifico Received)" to close the ledger item.',
             ],
@@ -341,6 +343,10 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
         a: 'No. Under Article 25, portal work tickets and the Property Manager’s contract cover common property and shared infrastructure only. Private interior repairs or private gardens are arranged directly with your service provider.',
       },
       {
+        q: 'When does the portal send automatic email notifications?',
+        a: 'When enabled under Units & Users → Community Email Alerts: (1) Publishing a Monthly Checklist emails all owners; (2) Submitting a Work Ticket emails the Property Manager, HOA Administrator & Committee; (3) Scheduling a Meeting emails the whole community; (4) Issuing a Fine or Direct Charge emails the owner(s) of that unit.',
+      },
+      {
         q: 'Do my rental guests need an account to see the pool rules?',
         a: 'No! Share https://campecolle-alto.web.app/guest-rules with them. It is completely public, works in English and Italian, and can be printed for your unit.',
       },
@@ -382,9 +388,9 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             routeLabel: 'Apri Ticket Manutenzione',
             steps: [
               'Vai su "Ticket Manutenzione" e clicca "New Common-Area Ticket".',
-              'Inserisci Titolo, Posizione (es. Cancello Principale o Piscina), fascia di spesa stimata e descrizione.',
+              'Inserisci Titolo, Posizione (es. Cancello Principale o Piscina) e descrizione (la fascia di spesa Articolo 26 viene consigliata automaticamente).',
               'Allega eventuali foto dal telefono o computer (vengono compresse automaticamente).',
-              'Invia il ticket per seguire gli aggiornamenti del Gestore Proprietà, i preventivi e il voto del Comitato entro 14 giorni.',
+              'Invia il ticket: il Gestore Proprietà, l’Amministratore e il Comitato ricevono subito un avviso email, e potrai seguire preventivi e voto entro 14 giorni.',
               'Nota: I ticket riguardano esclusivamente le parti comuni (Articolo 25), non gli interventi privati.',
             ],
           },
@@ -529,7 +535,7 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
             steps: [
               'Apri "Sanzioni & Addebiti" e clicca "Emetti Sanzione / Addebito".',
               'Seleziona l’Unità (1A–House 6), la Categoria, l’Importo (€), la Scadenza e l’Articolo del Regolamento.',
-              'Inserisci la descrizione in inglese e in italiano, allega eventuali foto e clicca "Issue Official Notice".',
+              'Inserisci la descrizione in inglese e in italiano, allega eventuali foto e clicca "Issue Official Notice": il proprietario dell’unità riceverà automaticamente una notifica email.',
               'Usa "Stampa Avviso EN/IT" per archiviare o inviare l’avviso formale.',
               'Quando il bonifico viene accreditato, clicca "Segna Pagato (Bonifico Ricevuto)".',
             ],
@@ -618,6 +624,10 @@ export const HELP_GUIDE: Record<Lang, HelpGuideContent> = {
       {
         q: 'Le foto si possono caricare direttamente dallo smartphone?',
         a: 'Sì! Toccando "Allega Foto" dal telefono puoi scattare una foto o sceglierla dalla galleria. Le immagini vengono compresse automaticamente per un caricamento rapido e gratuito.',
+      },
+      {
+        q: 'Quando il portale invia notifiche email automatiche?',
+        a: 'Quando abilitate in Unità & Utenti: (1) Pubblicazione Checklist Mensile → tutti i proprietari; (2) Nuovo Ticket → Gestore Proprietà, Amministratore e Comitato; (3) Nuova Assemblea/Riunione → tutta la comunità; (4) Nuova Sanzione/Addebito → proprietario dell’unità interessata.',
       },
       {
         q: 'Gli ospiti in affitto devono registrarsi per leggere le regole della piscina?',

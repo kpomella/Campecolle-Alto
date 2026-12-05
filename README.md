@@ -12,21 +12,22 @@ A modern, bilingual (EN/IT) community governance and property management web app
 1. **Policy & Procedure Wiki + Floating Assistant**
    - Unified, navigable hierarchical outline covering *Rules & Regulations*, *Pool Etiquette & Safety Policy*, *Committee Meeting Procedures & Agendas*, and *Neighborhood Assembly Procedures & Debate*.
    - Instant keyword search with highlighted matches, quick topic chips, and a 100% free in-browser **Policy & Help Assistant** popup available on every page.
-2. **Monthly Property Manager Checklist (Drafts, Photos & Email Alerts)**
+2. **Monthly Property Manager Checklist (Drafts, Photos, Filters & Email Alerts)**
    - Standardized Article 25 inspection checklist covering 12 Infrastructure & Utility items + 6 seasonal Pool items (15 Apr – 15 Oct).
    - **Save Draft & Edit** across multiple weekly visits (drafts remain hidden from unit owners until published).
    - **Publish & Notify Community** makes the report visible to all owners and automatically sends a BCC email alert via a free Google Apps Script webhook.
+   - Year & status filters, mobile report selector dropdown, and paginated loading (`limit(12)` + **Load Older Reports**) for 100+ report scale.
    - Client-side photo compression (`<canvas>`) stored directly in Firestore + one-click Print/PDF export for the shared Google Drive archive.
 3. **Neighborhood Work Tickets & 14-Day Committee SLA**
-   - Owners submit common-area maintenance tickets with photos.
-   - Property Manager triages issues, logs contractor follow-ups (2-attempt escalation rule), and attaches contractor quotes (*preventivi*) with Article 26 procurement tiers (`< €500`, `€500–€2,500`, `> €2,500`, `Emergency ≤ €1,000`).
-   - Automatic **14-day Committee SLA** countdown and in-app Committee Approve/Reject voting.
+   - Owners submit common-area maintenance tickets with photos; the portal automatically recommends the Article 26 procurement tier (`Minor`, `Standard`, `Major`, `Emergency`) from the description and emails the **Property Manager, HOA Administrator, and Committee**.
+   - Property Manager triages issues, adjusts the tier if needed, logs contractor follow-ups (2-attempt escalation rule), and attaches contractor quotes (*preventivi*).
+   - Automatic **14-day Committee SLA** countdown, in-app Committee Approve/Reject voting, status tabs (`Open`, `Awaiting Vote`, `Closed`), search, and pagination.
 4. **Fines & Direct-Cost Responsibility Ledger**
-   - Administrator (Studio Fagnucci) and Committee can issue EN/IT notices by Unit (`1A`–`House 6`), Policy Article, Euro amount, due date, and photo evidence.
-   - Owners can acknowledge or contest notices; Administrator marks notices **Paid** upon bank transfer (*bonifico*).
+   - HOA Administrator and Committee can issue EN/IT notices by Unit (`1A`–`House 6`), Policy Article, Euro amount, due date, and photo evidence—automatically emailing the owner(s) of the fined unit.
+   - Owners can acknowledge or contest notices; HOA Administrator marks notices **Paid** upon bank transfer (*bonifico*). Includes status/unit filters and pagination.
 5. **Meetings, Advance Budget Q&A & Digital Proxies (*Delega*)**
-   - Schedule 55-minute Quarterly Committee sessions and Semi-Annual Hybrid Assemblies with agendas and video links.
-   - Owners submit written Advance Budget Questions (5 business days prior) and register digital proxies (*delega*) pursuant to Article 67 Disp. Att. c.c.
+   - Schedule 55-minute Quarterly Committee sessions and Semi-Annual Hybrid Assemblies with agendas and video links—automatically emailing the entire community.
+   - Owners submit written Advance Budget Questions (5 business days prior) and register digital proxies (*delega*) pursuant to Article 67 Disp. Att. c.c. Includes `Upcoming` / `Past` and Year filters + pagination.
 6. **Role-Based Help & User Guide (EN/IT)**
    - Step-by-step instructions tailored to each role (`Unit Owner`, `Committee Member`, `Property Manager`, `Administrator`), Role Permissions Matrix, Troubleshooting FAQ, and Login First-Time Setup help.
 
