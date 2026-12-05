@@ -34,10 +34,14 @@ service cloud.firestore {
       allow update: if isSignedIn();
     }
 
+    function userUnit() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.unitNumber;
+    }
+
     match /fines/{id} {
-      allow read: if isSignedIn();
+      allow read: if isStaffOrCommittee() || (isSignedIn() && resource.data.unitNumber == userUnit());
       allow create, delete: if isCommitteeOrAdmin();
-      allow update: if isSignedIn();
+      allow update: if isCommitteeOrAdmin() || (isSignedIn() && resource.data.unitNumber == userUnit());
     }
 
     match /meetings/{id} {

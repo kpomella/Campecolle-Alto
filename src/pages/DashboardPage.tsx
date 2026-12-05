@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import {
   BookOpen,
   CalendarDays,
@@ -24,10 +24,21 @@ export const DashboardPage: React.FC = () => {
   useEffect(() => {
     const loadSummary = async () => {
       try {
+        const canViewAllFines =
+          profile?.role === 'administrator' ||
+          profile?.role === 'committee' ||
+          profile?.role === 'property_manager';
+
+        const finesPromise = canViewAllFines
+          ? getDocs(collection(db, 'fines'))
+          : profile?.unitNumber
+          ? getDocs(query(collection(db, 'fines'), where('unitNumber', '==', profile.unitNumber)))
+          : Promise.resolve(null);
+
         const [tkSnap, insSnap, fnSnap, mtSnap] = await Promise.all([
           getDocs(collection(db, 'tickets')),
           getDocs(query(collection(db, 'inspections'), orderBy('inspectionDate', 'desc'), limit(1))),
-          getDocs(collection(db, 'fines')),
+          finesPromise,
           getDocs(query(collection(db, 'meetings'), orderBy('dateTime', 'desc'), limit(1))),
         ]);
 
@@ -39,12 +50,8 @@ export const DashboardPage: React.FC = () => {
           setLatestInspection({ id: insSnap.docs[0].id, ...insSnap.docs[0].data() } as MonthlyInspection);
         }
 
-        const fns = fnSnap.docs.map((d) => d.data() as FineNotice);
-        const relevantFines =
-          profile?.role === 'administrator' || profile?.role === 'committee'
-            ? fns
-            : fns.filter((x) => x.unitNumber === profile?.unitNumber);
-        setUnpaidFines(relevantFines.filter((x) => x.status !== 'paid').length);
+        const fns = fnSnap ? fnSnap.docs.map((d) => d.data() as FineNotice) : [];
+        setUnpaidFines(fns.filter((x) => x.status !== 'paid').length);
 
         if (!mtSnap.empty) {
           setNextMeeting({ id: mtSnap.docs[0].id, ...mtSnap.docs[0].data() } as MeetingRecord);

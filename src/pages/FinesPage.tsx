@@ -10,6 +10,7 @@ import {
   query,
   startAfter,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { Camera, CheckCircle2, FileWarning, Plus, Printer } from 'lucide-react';
 import { db } from '../firebase';
@@ -46,16 +47,38 @@ export const FinesPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   const canIssue = profile?.role === 'administrator' || profile?.role === 'committee';
+  const canViewAll = canIssue || profile?.role === 'property_manager';
 
   const PAGE_SIZE = 20;
 
   const loadFines = async (append = false) => {
+    if (!profile) return;
     if (append) {
       setLoadingMore(true);
     } else {
       setLoading(true);
     }
     try {
+      if (!canViewAll) {
+        if (!profile.unitNumber) {
+          setFines([]);
+          setHasMore(false);
+          return;
+        }
+        // Owner query scoped strictly to their unit to satisfy Firestore per-unit security rules
+        const q = query(
+          collection(db, 'fines'),
+          where('unitNumber', '==', profile.unitNumber)
+        );
+        const snap = await getDocs(q);
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() } as FineNotice))
+          .sort((a, b) => (b.issuedAt || '').localeCompare(a.issuedAt || ''));
+        setFines(list);
+        setHasMore(false);
+        return;
+      }
+
       const constraints = [
         orderBy('issuedAt', 'desc'),
         ...(append && lastDoc ? [startAfter(lastDoc)] : []),
@@ -84,7 +107,7 @@ export const FinesPage: React.FC = () => {
 
   useEffect(() => {
     loadFines(false);
-  }, []);
+  }, [profile?.uid, profile?.role, profile?.unitNumber]);
 
   const handleIssue = async (e: React.FormEvent) => {
     e.preventDefault();
